@@ -5,18 +5,17 @@
 Stāvoklis 2026-12-03. **X** — darbs ir iesniegts, **–** — nav iesniegts,
 tukšs lauks — darbs vēl nav uzdots.
 Tabula rāda tikai to, vai darbs ir iesniegts, nevis tā vērtējumu.
-**X** ir saite uz darbu.
 
 | Students (GitHub) | Game of Life | Labirints | Tic-Tac-Toe | Blackjack | IMDB | Ceļa zīmes |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|
-| Anete / Ance ([Babushka007](https://github.com/Babushka007/ai)) | [X](game-of-life/ance/) | [X](maze/Ance_maze.py) | – | [X](blackjack/AnceBlack/) | – |  |
-| Artūrs Krauklis ([Krauklitis349-cloud](https://github.com/Krauklitis349-cloud/ai)) | – | [X](maze/Labirints.py) | [X](tic-tac-toe/Arturs%20bez%20z/) | [X](blackjack/arturs/) | – |  |
-| Karlis ([Shamejs](https://github.com/Shamejs/ai)) | – | [X](maze/Karlis_maze.py) | – | – ¹ | – |  |
-| Klāvs Barons-Kaupa ([Klaavs451](https://github.com/Klaavs451/ai)) | – | [X](maze/Klavs_maze.py) | [X](tic-tac-toe/studenti/klavs_barons-kaupa/) | [X](blackjack/klavs/) | – |  |
-| Undine Stafecka ([undinestafecka1](https://github.com/undinestafecka1/ai)) | [X](game-of-life/Undine/Life.py) | [X](game-of-life/Undine/Undine_maze.py) | [X](tic-tac-toe/Undine/) | [X](blackjack/Undine/) | – |  |
-| Valters ([valt3rs](https://github.com/valt3rs/MI_kurss)) | [X](game-of-life/valters/) | [X](maze/Valters_maze.py) | – | [X](blackjack/valters/) | – |  |
-| Zane Goldmane ([littlezany](https://github.com/littlezany/ai)) | [X](game-of-life/zane/) | [X](maze/Zane%20maze/) | [X](tic-tac-toe/Zane%20G/) | [X](blackjack/zanylegoat/) | – |  |
-| Žans ([exploit123321](https://github.com/exploit123321/ai)) | [X](https://github.com/eduardsrens/ai/pull/6) ² | – | – | – | – |  |
+| Anete / Ance ([Babushka007](https://github.com/Babushka007/ai)) | X | X | – | X | – |  |
+| Artūrs Krauklis ([Krauklitis349-cloud](https://github.com/Krauklitis349-cloud/ai)) | – | X | X | X | – |  |
+| Karlis ([Shamejs](https://github.com/Shamejs/ai)) | – | X | – | – ¹ | – |  |
+| Klāvs Barons-Kaupa ([Klaavs451](https://github.com/Klaavs451/ai)) | – | X | X | X | – |  |
+| Undine Stafecka ([undinestafecka1](https://github.com/undinestafecka1/ai)) | X | X | X | X | – |  |
+| Valters ([valt3rs](https://github.com/valt3rs/MI_kurss)) | X | X | – | X | – |  |
+| Zane Goldmane ([littlezany](https://github.com/littlezany/ai)) | X | X | X | X | – |  |
+| Žans ([exploit123321](https://github.com/exploit123321/ai)) | X ² | – | – | – | – |  |
 | Ņikita ([nikadon54-pixel](https://github.com/nikadon54-pixel/ai)) | – | – | – | – | – |  |
 
 ¹ Fails [`MonteCarloBot.py`](blackjack/Karlis/MonteCarloBot.py) ir pievienots, bet ir tukšs (0 baitu).
