@@ -1,4 +1,4 @@
-# Projekts: Filmu atsauksmju sentimenta klasifikators (IMDB NLP)
+# IMDB: filmu atsauksmju sentimenta klasifikators (NLP)
 
 ## 1. Projekta mērķis
 Uzbūvēt mašīnmācīšanās modeli, kas pēc filmas atsauksmes teksta angļu valodā automātiski nosaka skatītāja noskaņojumu (**sentimentu**):
@@ -15,16 +15,18 @@ Datu kopā ir **50 000** atsauksmju (25 000 treniņam un 25 000 testēšanai) ar
 
 ### Nepieciešamās bibliotēkas
 ```bash
-pip install datasets scikit-learn matplotlib seaborn pandas
+pip install datasets scikit-learn matplotlib seaborn pandas pyarrow
 ```
 
-### Datu ielāde Python kodāpip install datasets scikit-learn matplotlib seaborn pandas
+### Datu ielāde Python kodā
 ```python
-# Automātiski lejupielādē un kešo datu kopu lokāli (~80 MB)
-# izmantojam failu load_data.py
+# Pirmajā reizē lejupielādē datu kopu, pēc tam lasa no diska
+from load_data import get_imdb_data
+
+train_texts, train_labels, test_texts, test_labels = get_imdb_data()
 ```
 
-> **Svarīgi par Git:** Datu kopu nav jāiekļauj GitHub repozitorijā — `load_dataset()` to automātiski saglabā datora kešatmiņā.
+> **Svarīgi par Git:** Datu kopa nav jāiekļauj GitHub repozitorijā — `load_data.py` to saglabā failā `imdb/data/imdb.parquet`, ko Git ignorē. Ja tava programma ir apakšmapē, pirms importa pievieno mapi `imdb` ceļam `sys.path`.
 
 ---
 
@@ -81,7 +83,12 @@ Ja vēlies padarīt atskaiti vēl iespaidīgāku un informatīvāku:
 
 ---
 
-## 5. Aizstāvēšanas kritēriji
+## 5. Iesniegšana
+Ar Pull Request mapi `imdb/<vards_uzvards>/` ar programmu un grafisko atskaiti.
+
+---
+
+## 6. Aizstāvēšanas kritēriji
 Darba aizstāvēšanā students demonstrē strādājošu programmu, parāda uzģenerētos grafikus un atbild uz jautājumiem par savu kodu:
 1. Kā teksts kodā tiek pārvērsts skaitļos?
 2. Kāpēc konkrētais parametrs (piem., `ngram_range` vai `max_features`) uzlaboja vai pasliktināja precizitāti?
