@@ -1,8 +1,9 @@
 import os
+import random
 import pandas as pd
-from datasets import load_dataset
 
-DATA_DIR = "imdb\\data"
+# Ceļš tiek rēķināts no šī faila, tāpēc skriptu var palaist no jebkuras mapes
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 DATA_PATH = os.path.join(DATA_DIR, "imdb.parquet")
 
 def get_imdb_data():
@@ -13,6 +14,8 @@ def get_imdb_data():
     else:
         # 2. Tikai pirmajā reizē novelkam no interneta un saglabājam
         print("Lejupielādē IMDB datu kopu (notiek tikai vienreiz)...")
+        from datasets import load_dataset  # vajadzīgs tikai lejupielādei
+
         dataset = load_dataset("stanfordnlp/imdb")
 
         train_df = pd.DataFrame({
@@ -45,12 +48,12 @@ if __name__ == "__main__":
     train_texts, train_labels, test_texts, test_labels = get_imdb_data()
     print(f"Gatavs! Treniņam: {len(train_texts)}, Testam: {len(test_texts)}")
 
-#daži testa piemēri:
-print("=== Datu paraugs ===")
-for i in range(3):
-    klase = "POZITĪVA (1)" if test_labels[i] == 1 else "NEGATĪVA (0)"
-    # Saīsinām garu tekstu līdz 250 simboliem, lai pārskatāmi izskatās konsolē
-    fragments = test_texts[i][:250].replace("\n", " ")
-    print(f"[{i+1}] Klase: {klase}")
-    print(f"    Teksts: {fragments}...")
-    print("-" * 60)
+    # Daži nejauši treniņa piemēri (dati sakārtoti pēc klases, tāpēc neņemam pirmos)
+    print("=== Datu paraugs ===")
+    for nr, i in enumerate(random.sample(range(len(train_texts)), 3), start=1):
+        klase = "POZITĪVA (1)" if train_labels[i] == 1 else "NEGATĪVA (0)"
+        # Saīsinām garu tekstu līdz 250 simboliem, lai pārskatāmi izskatās konsolē
+        fragments = train_texts[i][:250].replace("\n", " ")
+        print(f"[{nr}] Klase: {klase}")
+        print(f"    Teksts: {fragments}...")
+        print("-" * 60)
