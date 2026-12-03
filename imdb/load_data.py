@@ -6,6 +6,87 @@ import pandas as pd
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 DATA_PATH = os.path.join(DATA_DIR, "imdb.parquet")
 
+NEGATIVE_KEYWORDS = (
+    "awful", "bad", "boring", "dreadful", "fails", "hate", "hated",
+    "horrible", "disappointing", "disappointed", "poor", "rubbish",
+    "stupid", "terrible", "unwatchable", "waste", "worst", "pointless",
+    "dull", "flat", "grouchy", "ridiculous", "annoying", "overrated",
+    "weak", "trash", "garbage", "cringe", "sucks", "sucked", "mid",
+    "meh", "junk", "flop", "lame", "hate", "cheesy", "nonsense",
+    "painful", "ugh", "yawn", "sucked",
+    "atrocious", "unbearable", "unfunny", "underwhelming", "crappy",
+    "disaster", "disastrous", "unimpressive", "lazy", "pretentious",
+    "forgettable", "tedious", "annoyed", "scam", "cap", "dogwater",
+    "dry", "wack", "sus", "zombie", "sluggish", "insulting",
+    "regret", "ripoff", "rip-off", "low-budget", "toxic",
+)
+
+POSITIVE_KEYWORDS = (
+    "amazing", "brilliant", "excellent", "fantastic", "favorite", "fun",
+    "funny", "masterpiece", "outstanding", "perfect", "wonderful", "great",
+    "enjoyable", "entertained", "entertaining", "loved", "love",
+    "touching", "recommend", "enjoyed", "best", "believable",
+    "lit", "fire", "dope", "goated", "banger", "impressed", "classic",
+    "gem", "peak", "must watch", "worth watching", "beautiful",
+    "awesome", "epic",
+    "underrated", "cinematic", "chef's kiss", "chef kiss",
+    "slaps", "bop", "vibes", "iconic", "certified", "glorious",
+    "hype", "satisfying", "rewatchable", "chill", "stellar",
+    "immaculate", "flawless", "queen", "king", "elite",
+    "must-see", "worth every minute", "time well spent",
+)
+
+NEGATIVE_PHRASES = (
+    ("not good", "__negative_not_good__"),
+    ("not funny", "__negative_not_funny__"),
+    ("not very funny", "__negative_not_funny__"),
+    ("not worth", "__negative_not_worth__"),
+    ("did not like", "__negative_did_not_like__"),
+    ("didn't like", "__negative_did_not_like__"),
+    ("do not recommend", "__negative_not_recommend__"),
+    ("don't recommend", "__negative_not_recommend__"),
+    ("waste of time", "__negative_waste_of_time__"),
+    ("so bad", "__negative_so_bad__"),
+    ("very bad", "__negative_very_bad__"),
+    ("sucks", "__negative_sucks__"),
+    ("one star", "__negative_one_star__"),
+    ("1 star", "__negative_one_star__"),
+    ("not worth watching", "__negative_not_worth__"),
+    ("could not finish", "__negative_could_not_finish__"),
+    ("couldn't finish", "__negative_could_not_finish__"),
+    ("fell asleep", "__negative_fell_asleep__"),
+    ("walked out", "__negative_walked_out__"),
+    ("save your time", "__negative_save_your_time__"),
+    ("what a joke", "__negative_what_a_joke__"),
+)
+
+
+def clean_text(text):
+    text = html.unescape(str(text))
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"\s+", " ", text)
+    text = text.strip().lower()
+
+    sentiment_markers = []
+    for keyword in NEGATIVE_KEYWORDS:
+        if re.search(rf"\b{re.escape(keyword)}\b", text):
+            sentiment_markers.append(f"__negative_{keyword}__")
+    for keyword in POSITIVE_KEYWORDS:
+        if keyword == "funny" and re.search(r"\bnot\s+(?:very\s+)?funny\b", text):
+            continue
+        if keyword == "recommend" and re.search(r"\b(?:do\s+not|don't)\s+recommend\b", text):
+            continue
+        if re.search(rf"\b{re.escape(keyword)}\b", text):
+            sentiment_markers.append(f"__positive_{keyword}__")
+    for phrase, marker in NEGATIVE_PHRASES:
+        if re.search(rf"\b{re.escape(phrase)}\b", text):
+            sentiment_markers.append(marker)
+
+    if sentiment_markers:
+        text = f"{text} {' '.join(sentiment_markers)}"
+    return text
+
+
 def get_imdb_data():
     # 1. Ja fails jau saglabāts lokāli, ielādējam uzreiz no diska
     if os.path.exists(DATA_PATH):
@@ -43,6 +124,7 @@ def get_imdb_data():
         test["text"].tolist(),
         test["label"].tolist(),
     )
+
 
 if __name__ == "__main__":
     train_texts, train_labels, test_texts, test_labels = get_imdb_data()

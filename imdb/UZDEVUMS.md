@@ -18,7 +18,7 @@ Datu kopā ir **50 000** atsauksmju (25 000 treniņam un 25 000 testēšanai) ar
 pip install datasets scikit-learn matplotlib seaborn pandas
 ```
 
-### Datu ielāde Python kodā
+### Datu ielāde Python kodāpip install datasets scikit-learn matplotlib seaborn pandas
 ```python
 # Automātiski lejupielādē un kešo datu kopu lokāli (~80 MB)
 # izmantojam failu load_data.py
