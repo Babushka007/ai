@@ -159,7 +159,7 @@ def main() -> int:
         map_files = args.maps
         discovery_errors: list[str] = []
     else:
-        map_files, discovery_errors = discover_mazes(Path(__file__).resolve().parent)
+        map_files, discovery_errors = discover_mazes(Path(__file__).resolve().parents[1])
 
     loaded: list[tuple[Path, Maze]] = []
     for path in map_files:

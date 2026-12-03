@@ -237,7 +237,7 @@ def format_result(result: SearchResult) -> str:
 
 
 def run_cli(args: argparse.Namespace) -> int:
-    folder = Path(__file__).resolve().parent
+    folder = Path(__file__).resolve().parents[1]
     if args.list:
         maps, rejected = discover_maps(folder)
         print("Atpazītās kartes:")
@@ -512,7 +512,7 @@ def main() -> int:
     args = parser.parse_args()
     if args.list or args.no_gui or args.map:
         return run_cli(args)
-    return launch_gui(Path(__file__).resolve().parent)
+    return launch_gui(Path(__file__).resolve().parents[1])
 
 
 if __name__ == "__main__":

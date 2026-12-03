@@ -76,6 +76,23 @@ print(CLASS_NAMES[row["ClassId"]], image.size)
 5. **Gala vērtējums.** Labāko modeli pārbaudi testa kopā: *Accuracy* un *macro F1*.
 6. **Kļūdu analīze.** Atrodi 3 testa attēlus, kuros modelis kļūdījās ar vislielāko pārliecību, un paskaidro, kāpēc.
 
+**Darbam ir divas atsevišķas daļas: vispirms grafiskā vide, pēc tam analītika.**
+
+**A. Grafiskā vide (`live.py`).** **To palaiž bez slēdžiem, un uzreiz atveras logs, kurā redzams, kā modelis mācās:**
+
+```bash
+python signs/<tavs_vārds>/live.py
+```
+
+- **Logs treniņa laikā pats atjaunojas. Tajā redzama *loss* un validācijas precizitātes līkne, epohas numurs un vismaz
+  9 validācijas zīmes ar modeļa minējumu un pārliecību (zaļš rāmītis — pareizi, sarkans — kļūda).**
+- **Tas ir ātrs paraugs, kas pabeidz darbu 1–2 minūtēs: katrs 8. treniņa attēls (`train_df.iloc[::8]`) un dažas epohas.
+  Neņem pirmos N attēlus, jo dati ir sakārtoti pa klasēm.**
+- **Testa kopu šeit nelieto, un šos skaitļus eksperimentu tabulā neliek.**
+
+**B. Analītika (`train.py` un `evaluate.py`).** **Pilnais treniņš ar visiem datiem un eksperimentiem, tad gala vērtējums
+testa kopā un `report.html`. Palaiž atsevišķi, kad grafiskajā vidē redzams, ka modelis mācās.**
+
 ## 5. Vizuālās atskaites
 
 | Atskaite | Kas jāparāda |
@@ -102,6 +119,7 @@ Iesniedz ar Pull Request mapi `signs/<tavs_vārds>/`:
 ```
 signs/<tavs_vārds>/
     README.md      eksperimentu tabula, testa rezultāts, kļūdu analīze, saite uz atskaiti
+    live.py        grafiskā vide: ātrs treniņš tiešraidē
     train.py       trenē modeli, saglabā svarus un treniņa līknes
     evaluate.py    novērtē testa kopā un izveido report.html
     report/        report.html un tās attēli

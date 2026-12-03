@@ -1251,7 +1251,7 @@ def main() -> int:
     parser.add_argument("--analyze", action="store_true", help="atver algoritmu un karšu analizatoru, nevis spēli")
     args = parser.parse_args()
 
-    folder = Path(__file__).resolve().parent
+    folder = Path(__file__).resolve().parents[1]
     paths = discover_mazes(folder)
     if args.list:
         for maze_path in paths:

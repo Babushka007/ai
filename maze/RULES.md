@@ -10,11 +10,11 @@ Izveidot programmu, kas nolasa labirintu no teksta faila, atrod ceļu no sākuma
 2. Atrisinājumu parāda vizuāli, piemēram (bet ne obligāti), kā PacMan.
 3. Programma salīdzina soļu skaitu un laikus, piemēram, dažādiem algoritmiem vai kartēm.
 4. Programma strādā ar dažādām kartēm. Katrs izveido arī savu karti.
-5. Programma automātiski atrod kursa biedru kartes (`.txt` failus savā mapē).
+5. Programma automātiski atrod kursa biedru kartes (`.txt` failus mapē `maze/`).
 
 ## 3. Kartes formāts
 
-Karte ir teksta fails `.txt`. Drošākais variants, ko saprot visas programmas, kas lasa kartes:
+Karte ir teksta fails `.txt`. Kopīgais formāts, kas jāsaprot katrai programmai:
 
 | Simbols | Nozīme |
 |---|---|
@@ -29,8 +29,8 @@ Karte ir teksta fails `.txt`. Drošākais variants, ko saprot visas programmas, 
 
 ## 4. Iesniegšana
 
-Ar Pull Request mapē `maze/`:
+Ar Pull Request:
 
-- programma `JusuVards_maze.py`;
-- sava karte `.txt` failā;
+- programma `maze/<vards_uzvards>/JusuVards_maze.py`;
+- sava karte `.txt` failā mapē `maze/`;
 - ja vajadzīgas papildu bibliotēkas, pievieno tās failam `maze/requirements.txt`.

@@ -18,7 +18,7 @@ WALL_MARKERS = {"#", "X", "1"}
 OPEN_MARKERS = {" ", ".", "0"}
 WALKABLE_MARKERS = START_MARKERS | GOAL_MARKERS | OPEN_MARKERS
 DIRECTIONS: tuple[Position, ...] = ((-1, 0), (1, 0), (0, -1), (0, 1))
-MAZE_DIRECTORY = Path(__file__).resolve().parent
+MAZE_DIRECTORY = Path(__file__).resolve().parents[1]
 
 
 @dataclass(frozen=True)

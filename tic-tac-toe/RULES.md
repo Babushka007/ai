@@ -24,7 +24,7 @@
 
 ## 3. Faila struktūra un prasības
 Katrs dalībnieks ar Pull Request iesniedz vienu Python moduli ar spēles funkcijām:
-`tic-tac-toe/<vards_uzvards>/bot.py` (dziļākās mapēs turnīrs botus nemeklē).
+`tic-tac-toe/<vards_uzvards>/bot.py` (turnīrs meklē arī `studenti/<mape>/bot.py`, bet citas dziļākas mapes ne).
 Cits modulis apstrādā grafisko interfeisu un importē šo moduli.
 Funkcijas ir nodalītas, lai boti varētu sacensties savā starpā.
 

@@ -4,21 +4,21 @@ Uzdevums un kartes formāts: [RULES.md](RULES.md).
 
 Kopīgās bibliotēkas (`pygame-ce`, `arcade`) ir failā `requirements.txt`.
 
-| Autors | Programma | Papildu bibliotēkas |
+| Mape | Programma | Papildu bibliotēkas |
 |---|---|---|
-| Ance | `Ance_maze.py` | `pygame-ce` |
-| Ance, spēle | `Ance_maze_game.py` | `pygame-ce` |
-| JusJaunards | `JusJaunards_maze.py` | nav |
-| Kārlis | `Karlis_maze.py` | nav |
-| Klāvs | `Klavs_maze.py` | nav |
-| Labirints (evakuācija) | `Labirints.py` | nav |
-| Undīne | `game-of-life/Undine/Undine_maze.py` | `arcade` |
-| Valters | `Valters_maze.py` | `numpy`, `matplotlib` |
-| Zane | `Zane_maze.py`, skat. [Zane maze/README.md](Zane%20maze/README.md) | `matplotlib`, `seaborn` |
+| [Ance](Ance/) | `Ance_maze.py`, spēle `Ance_maze_game.py` | `pygame-ce` |
+| [Arturs](Arturs/) | `Labirints.py` (evakuācijas spēle) | nav |
+| [Karlis](Karlis/) | `Karlis_maze.py` | nav |
+| [Klavs](Klavs/) | `Klavs_maze.py` | nav |
+| [Undine](Undine/) | `Undine_maze.py` | `arcade` |
+| [Valters](Valters/) | `Valters_maze.py` | `numpy`, `matplotlib` |
+| [Zane](Zane/) | `Zane_maze.py`, skat. [README](Zane/README.md) | `matplotlib`, `seaborn` |
+
+Kursa kartes (`maze_15x25.txt`, `maze_25x41.txt`, `maze_201x301.txt`) un studentu kartes ir mapē `maze/`, lai programmas tās atrastu.
 
 ## Undīnes labirintu laboratorija
 
-Arcade ir pārbaudīts ar Python 3.13. Programma atrodas mapē `game-of-life/Undine`.
+Arcade ir pārbaudīts ar Python 3.13.
 
 Spēlē turiet bultiņu, lai kāmītis skrietu pa eju; atlaižot taustiņu, viņš pabeidz iesākto soli un apstājas. Atslēga atrodas labirinta sānu atzarā, tāpēc tā jāatrod, novirzoties no ceļa. Ar atslēgu atveriet vārtus un sasniedziet gurķi. Pēc gurķa atrašanas zvaigznes paliek uz ekrāna; nospiediet `Space`, lai tās notīrītu un sāktu nākamo līmeni. `P` vai `Esc` ieslēdz pauzi.
 
@@ -28,7 +28,7 @@ Programmai ir arī karšu un algoritmu vizualizētājs, termināļa versija un k
 
 ### Karšu formāts
 
-Programma automātiski pārbauda šīs mapes `.txt` failus pēc satura, nevis faila nosaukuma. Karte ir taisnstūrveida: visām rindām jābūt vienāda platuma. Sienas var apzīmēt ar `#`, `X` vai `1`; brīvos lauciņus ar atstarpi, `.` vai `0`. Sākumam izmantojiet vienu `A` vai `S`, bet mērķim vienu `B`, `E` vai `G`.
+Programma automātiski pārbauda mapes `maze` `.txt` failus pēc satura, nevis faila nosaukuma. Karte ir taisnstūrveida: visām rindām jābūt vienāda platuma. Sienas var apzīmēt ar `#`, `X` vai `1`; brīvos lauciņus ar atstarpi, `.` vai `0`. Sākumam izmantojiet vienu `A` vai `S`, bet mērķim vienu `B`, `E` vai `G`.
 
 ## Ances labirintu risinātājs
 
@@ -57,7 +57,7 @@ Spēlē divi spēlētāji sacenšas vienā un tajā pašā, saimnieka ģenerēta
 līmeņu kartē. Katrā nākamajā līmenī labirints kļūst lielāks. Pirmajā līmenī
 izeja atveras pēc 60 sekundēm, lai to nevarētu pabeigt ātrāk. Savāktā ⭐ balva
 noņem 5 sekundes no spēlētāja kopējā laika. Rezultāti un vietu tabula tiek
-saglabāti `maze/maze_scores.json`.
+saglabāti `maze/Ance/maze_scores.json`.
 
 Spēlētāji ievada vārdus, izvēlas dārzeņu emoji avatārus un spēles izvēlnē
 izvēlas solo spēli vai LAN sacīksti. Izvēles un avatārus var noklikšķināt,
@@ -68,6 +68,19 @@ līmeņa uzvaras punktus. Solo spēlē pēc finiša uznirstošajā logā vari iz
 nākamo līmeni vai atgriezties izvēlnē. Izeju var sasniegt, nesavācot visas
 zvaigznes.
 
-## JusJaunards labirinta risinātājs
+## Klāva labirinta risinātājs
 
-Grafisks BFS/DFS vizualizētājs ar termināļa režīmu.
+Grafisks BFS/DFS vizualizētājs ar termināļa režīmu. `Klavs_maze_kopija.py` (agrāk `JusJaunards_maze.py`) ir tā pati programma ar citu aprakstu.
+
+## Kur to izmanto praksē
+
+Ceļa meklēšana grafā: BFS, DFS, A*.
+
+| Joma | Kā tas izpaužas |
+|---|---|
+| Navigācija | krustojumi ir virsotnes, ceļi — šķautnes ar garumu vai laiku |
+| Robotputekļsūcēji un noliktavu roboti | telpas karte ir režģis ar šķēršļiem |
+| Datortīklu maršrutēšana | pakete meklē lētāko ceļu starp maršrutētājiem |
+| Spēļu varoņi | pretinieks atrod ceļu līdz spēlētājam |
+| Elektronikas plates | celiņu izvietošana bez krustošanās |
+| Evakuācijas plānošana | īsākais ceļš no katras telpas līdz izejai |

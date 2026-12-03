@@ -1,7 +1,7 @@
 # Maze solver
 
 Run [Zane_maze.py](./Zane_maze.py) as the named program entry point. The solver
-automatically looks for valid `.txt` mazes in this folder and its subfolders.
+automatically looks for valid `.txt` mazes in the shared `maze` folder and its subfolders.
 It supports `#`/`X` walls, spaces/`.` open cells, `A`/`S` starts, and
 `B`/`E`/`G` exits. Shorter rows are padded with walls.
 

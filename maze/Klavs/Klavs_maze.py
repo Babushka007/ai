@@ -1462,7 +1462,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    folder = Path(__file__).resolve().parent
+    folder = Path(__file__).resolve().parents[1]
     initial_map: Path | None = None
     if args.karte:
         initial_map = Path(args.karte)

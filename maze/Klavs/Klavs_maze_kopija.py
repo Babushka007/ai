@@ -1,6 +1,6 @@
 """Uzdevums:
 Izveidot programmu, kas atrisina labirintu
-Programmas fails ir JusJaunards_maze.py; projekta darba faili ir šajā mapē.
+Programmas fails ir Klavs_maze_kopija.py; projekta darba faili ir šajā mapē.
 Parādīt atrisinājumu vizuāli, piemēram, bet ne obligāti, kā PacMan
 Salīdzināt soļu laikus
 Programma var analizēt dažādas kartes. Izveidojam arī paši savu karti,
@@ -1462,7 +1462,7 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    folder = Path(__file__).resolve().parent
+    folder = Path(__file__).resolve().parents[1]
     initial_map: Path | None = None
     if args.karte:
         initial_map = Path(args.karte)

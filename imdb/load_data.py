@@ -1,5 +1,7 @@
+import html
 import os
 import random
+import re
 import pandas as pd
 
 # Ceļš tiek rēķināts no šī faila, tāpēc skriptu var palaist no jebkuras mapes

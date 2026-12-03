@@ -19,3 +19,16 @@ lai pārvietotos starp atrastajiem rezultātiem.
 Uzvar bots ar lielāko žetonu skaitu pēc norādītā partiju skaita.
 Ja bots neatbild 0,5 sekundēs, turnīrs to vairs negaida, ieraksta kļūdu notikumos un
 piemēro minimālo likmi vai `STAND`.
+
+## Kur to izmanto praksē
+
+Lēmumi nenoteiktībā: varbūtības, sagaidāmā vērtība, Montekarlo simulācija, likmes lielums.
+
+| Joma | Kā tas izpaužas |
+|---|---|
+| Ieguldījumi | cik lielu kapitāla daļu riskēt vienā darījumā |
+| Apdrošināšana | prēmija pēc zaudējuma varbūtības un lieluma |
+| Krājumu plānošana | cik preces pasūtīt, ja pieprasījums nav zināms |
+| Projektu termiņi | simulē tūkstošiem variantu un iegūst termiņa varbūtību |
+| Medicīnas lēmumi | ārstēt, gaidīt vai veikt vēl vienu pārbaudi |
+| Reklāmu un variantu testēšana | izvēle starp zināmu variantu un jauna izmēģināšanu |

@@ -40,7 +40,7 @@ class MazeSolverTests(unittest.TestCase):
             solve_maze(maze)
 
     def test_discovers_and_solves_existing_maps(self):
-        maze_files = discover_maze_files(Path(__file__).parent)
+        maze_files = discover_maze_files(Path(__file__).resolve().parents[1])
 
         self.assertGreaterEqual(len(maze_files), 4)
         for maze_file in maze_files:
@@ -51,7 +51,7 @@ class MazeSolverTests(unittest.TestCase):
                 self.assertEqual(path[-1], maze.goal)
 
     def test_comparison_reports_steps_and_search_time(self):
-        maze_files = discover_maze_files(Path(__file__).parent)
+        maze_files = discover_maze_files(Path(__file__).resolve().parents[1])
 
         comparisons = compare_maze_files(maze_files)
 
