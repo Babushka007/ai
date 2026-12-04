@@ -2,27 +2,28 @@
 
 ## Iesniegtie darbi
 
-Atjaunots 2026-12-03 17:06. **X** — darbs ir iesniegts, **–** — nav iesniegts,
+Atjaunots 2026-12-04 13:58. **X** — darbs ir iesniegts, **–** — nav iesniegts,
 tukšs lauks — darbs vēl nav uzdots.
 Tabula rāda tikai to, vai darbs ir iesniegts, nevis tā vērtējumu.
 Piezīmēs zem tabulas norādīti arī liekie faili un tas, kas vēl jāizlabo.
 
 | Students | Game of Life | Labirints | Tic-Tac-Toe | Blackjack | IMDB | Ceļa zīmes | Čūska |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| [Anete / Ance](https://github.com/Babushka007/ai) | X ³ | X | – | X ⁴ | X | – |  |
-| [Artūrs Krauklis](https://github.com/Krauklitis349-cloud/ai) | – | X | – ⁵ | X | – | – |  |
-| [Karlis](https://github.com/Shamejs/ai) | – | X | – | – ¹ | – | – |  |
-| [Klāvs Barons-Kaupa](https://github.com/Klaavs451/ai) | – | X | X | X | – | – |  |
-| [Undine Stafecka](https://github.com/undinestafecka1/ai) | X ⁶ | X | X | X | – | – |  |
-| [Valters](https://github.com/valt3rs/MI_kurss) | X | X | – | X ⁷ | – | – |  |
-| [Zane Goldmane](https://github.com/littlezany/ai) | X ⁸ | X | X | X | X | – |  |
-| [Žans](https://github.com/exploit123321/ai) | X ² | – | – | – | – | – |  |
-| [Ņikita](https://github.com/nikadon54-pixel/ai) | – | – | – | – | – | – |  |
+| [Anete / Ance](https://github.com/Babushka007/ai) | X ³ | X | – | X ⁴ | X | – | – |
+| [Artūrs Krauklis](https://github.com/Krauklitis349-cloud/ai) | – | X | – ⁵ | X | – | – | – |
+| [Karlis](https://github.com/Shamejs/ai) | – | X | – | – ¹ | – | – | – |
+| [Klāvs Barons-Kaupa](https://github.com/Klaavs451/ai) | – | X | X | X | – | – | – |
+| [Undine Stafecka](https://github.com/undinestafecka1/ai) | X ⁶ | X | X | X | – | – | – |
+| [Valters](https://github.com/valt3rs/MI_kurss) | X | X | – | X ⁷ | – | – | – |
+| [Zane Goldmane](https://github.com/littlezany/ai) | X ⁸ | X | X ⁹ | X ¹⁰ | X | – | – |
+| [Žans Sulojevs](https://github.com/exploit123321/ai) ² | X | X | X | X | X | X | X |
+| [Ņikita](https://github.com/nikadon54-pixel/ai) | – | – | – | – | – | – | – |
 
 ¹ Fails [`MonteCarloBot.py`](blackjack/Karlis/MonteCarloBot.py) ir pievienots, bet ir tukšs (0 baitu).
 Lai ieskaitītu darbu, jāiesūta bota kods failā `bot.py`.
 
-² Iesniegta spēle Pocket Party (PR #6). Vēlāk tā no repozitorija izņemta.
+² Visi darbi iesniegti ar Pull Request #35–#41 un apvienoti ar `main` 2026-12-04.
+Katrs darbs ir savā mapē `<darbs>/zans_sulojevs/`. Agrāk iesniegtā spēle Pocket Party (PR #6) no repozitorija ir izņemta.
 
 ³ Liekie faili: `23_10_py` un `test_23_10_py.py` (intervālu uzdevums, nevis Game of Life).
 
@@ -35,6 +36,10 @@ Lai ieskaitītu darbu, jāiesūta bota kods failā `bot.py`.
 ⁷ Lieks fails: `final bot.py` (cits funkciju formāts, turnīrs to nelieto).
 
 ⁸ Liekie faili: `__pycache__/` un mape `zane/blackjack/` (Artūra Blackjack; nav Game of Life).
+
+⁹ Mapē `Zane G/` ir arī `RULES.py`: tā ir cita bota versija, nevis noteikumi. Turnīrs lieto tikai `bot.py`.
+
+¹⁰ Blackjack darbs ir mapē `zanylegoat/`. Lieka mape: `zanylegoat/__pycache__/`.
 
 Ja tavs darbs ir gatavs, bet tabulā nav atzīmēts, iesūti to ar Pull Request.
 
