@@ -34,16 +34,14 @@ COLORS = {
 }
 BOT_RELATIVE_PATH = Path(
     "tic-tac-toe",
-    "studenti",
-    "klavs_barons-kaupa",
+    "Klavs",
     "bot.py",
 )
 OPPONENT_RELATIVE_PATH = Path("tic-tac-toe", "Test2", "bot.py")
 EASY_OPPONENT_RELATIVE_PATH = Path("tic-tac-toe", "Test3", "bot.py")
 BOT_V1_RELATIVE_PATH = Path(
     "tic-tac-toe",
-    "studenti",
-    "klavs_barons-kaupa",
+    "Klavs",
     "versions",
     "bot_v1.py",
 )
