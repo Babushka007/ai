@@ -2,7 +2,7 @@
 
 ## Iesniegtie darbi
 
-Atjaunots 2026-12-04 15:40. **X** — darbs ir iesniegts, **–** — nav iesniegts,
+Atjaunots 2026-12-04 15:54. **X** — darbs ir iesniegts, **–** — nav iesniegts,
 tukšs lauks — darbs vēl nav uzdots.
 Tabula rāda tikai to, vai darbs ir iesniegts, nevis tā vērtējumu.
 Piezīmēs zem tabulas norādīti arī liekie faili un tas, kas vēl jāizlabo.
@@ -11,11 +11,11 @@ Piezīmēs zem tabulas norādīti arī liekie faili un tas, kas vēl jāizlabo.
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | [Anete / Ance](https://github.com/Babushka007/ai) | X | X | – | X ¹ | X | X | – |
 | [Artūrs Krauklis](https://github.com/Krauklitis349-cloud/ai) ² | X | X | – ³ | X | X | – | X ⁴ |
-| [Karlis](https://github.com/Shamejs/ai) | – | X | – | – ⁵ | – | – | – |
+| [Karlis](https://github.com/Shamejs/ai) | X ⁵ | X | – | X | – | – | X ⁶ |
 | [Klāvs Barons-Kaupa](https://github.com/Klaavs451/ai) | X | X | X | X | – | – | – |
 | [Undine Stafecka](https://github.com/undinestafecka1/ai) | X ⁶ | X | X | X | – | – | – |
 | [Valters](https://github.com/valt3rs/MI_kurss) | X | X | – | X ⁷ | – | – | – |
-| [Zane Goldmane](https://github.com/littlezany/ai) | X | X | X | X | X | – | – |
+| [Zane Goldmane](https://github.com/littlezany/ai) | X | X | X | X | X | X | – |
 | [Žans Sulojevs](https://github.com/exploit123321/ai) ⁸ | X | X | X | X | X | X | X |
 | [Ņikita](https://github.com/nikadon54-pixel/ai) | – | – | – | – | – | – | – |
 
@@ -30,8 +30,10 @@ Piezīmēs zem tabulas norādīti arī liekie faili un tas, kas vēl jāizlabo.
 README rezultāti nav salīdzināmi. `agent.py` turnīrā darbojas, bet `train.py`, `live.py` un `test_snake.py` meklē
 `karte_4` un ar kopīgo vidi nestrādā. Jāpārtrenē ar kopīgo `snake_env.py`.
 
-⁵ Fails [`MonteCarloBot.py`](blackjack/Karlis/MonteCarloBot.py) ir pievienots, bet ir tukšs (0 baitu).
-Lai ieskaitītu darbu, jāiesūta bota kods failā `bot.py`.
+⁵ Fails `Game of life Kārlis.py` ir mapes `game-of-life/` saknē, nevis savā mapē `game-of-life/Karlis/`.
+
+⁶ Aģents kartēs, kuru sienas tas atpazīst, iet pa iepriekš aprēķinātu Hamiltona ciklu (`cycle.py`), un Q tabulu
+lieto tikai kā rezervi. Tā ir ar roku rakstīta stratēģija, ko noteikumi (4.1) aizliedz; aģentam jāmācās pašam.
 
 ⁶ Liekie faili: `Thumbs.db` un divi `.webp` attēli; programma tos tieši nepiemin.
 
