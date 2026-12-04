@@ -35,7 +35,7 @@ Katrs darbs ir savā mapē `<darbs>/zans_sulojevs/`. Agrāk iesniegtā spēle Po
 
 ⁷ Lieks fails: `final bot.py` (cits funkciju formāts, turnīrs to nelieto).
 
-⁸ Liekie faili: `__pycache__/` un mape `zane/blackjack/` (Artūra Blackjack; nav Game of Life).
+⁸ Lieka mape: `__pycache__/`.
 
 ⁹ Mapē `Zane G/` ir arī `RULES.py`: tā ir cita bota versija, nevis noteikumi. Turnīrs lieto tikai `bot.py`.
 
