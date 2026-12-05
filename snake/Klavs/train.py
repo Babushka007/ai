@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT))
 
 from snake_env import ACTIONS, SnakeEnv, View, is_deadly, next_cell
 
-ALPHA = 0.25
+ALPHA = 0.5
 GAMMA = 0.97
 EPSILON_START = 1.0
 EPSILON_END = 0.02
@@ -43,27 +43,55 @@ def features(view):
         and 0 <= head_r + dr < view.height
         and 0 <= head_c + dc < view.width
     )
-    head = view.snake[0]
-    blocked = set(view.walls) | set(view.snake[:-1])
-    stack = [head]
-    reachable = set()
-    while stack:
-        row, column = stack.pop()
-        if (row, column) in reachable or (row, column) in blocked:
-            continue
-        if not (0 <= row < view.height and 0 <= column < view.width):
-            continue
-        reachable.add((row, column))
-        stack.extend(((row - 1, column), (row + 1, column),
-                      (row, column - 1), (row, column + 1)))
-    free_ratio = min(9, len(reachable) // max(1, (view.height * view.width // 10)))
+    free_space = free_ratio(view)
     return danger + heading + food + (
         distance,
         length_bucket,
         tail_distance,
         free_adjacent,
-        free_ratio,
+        free_space,
     )
+
+
+def lookup_values(q_table, state):
+    values = q_table.get(state)
+    if values is None and state[-1] != 0:
+        return q_table.get(state[:-1] + (0,))
+    return values
+
+
+def free_ratio(view):
+    width = view.width
+    size = view.height * width
+    divisor = max(1, size // 10)
+    limit = 9 * divisor
+    blocked = bytearray(size)
+    for row, column in view.walls:
+        blocked[row * width + column] = 1
+    for row, column in view.snake[1:-1]:
+        blocked[row * width + column] = 1
+
+    start = view.snake[0][0] * width + view.snake[0][1]
+    blocked[start] = 2
+    stack = [start]
+    count = 0
+    while stack and count < limit:
+        cell = stack.pop()
+        count += 1
+        row, column = divmod(cell, width)
+        if row > 0 and not blocked[cell - width]:
+            blocked[cell - width] = 2
+            stack.append(cell - width)
+        if row + 1 < view.height and not blocked[cell + width]:
+            blocked[cell + width] = 2
+            stack.append(cell + width)
+        if column > 0 and not blocked[cell - 1]:
+            blocked[cell - 1] = 2
+            stack.append(cell - 1)
+        if column + 1 < width and not blocked[cell + 1]:
+            blocked[cell + 1] = 2
+            stack.append(cell + 1)
+    return min(9, count // divisor)
 
 
 def safe_actions(view):
@@ -95,9 +123,9 @@ def shaped_reward(view, next_view, reward, done):
     old_distance = abs(view.snake[0][0] - view.food[0]) + abs(view.snake[0][1] - view.food[1])
     new_distance = abs(next_view.snake[0][0] - next_view.food[0]) + abs(next_view.snake[0][1] - next_view.food[1])
     if new_distance < old_distance:
-        return 0.12
+        return 1.0
     if new_distance > old_distance:
-        return -0.04
+        return -0.25
     return -0.02
 
 
@@ -114,7 +142,12 @@ def train(episodes=EPISODES, maps=MAPS, seed=SEED):
 
         while True:
             state = features(view)
-            values = q_table.setdefault(state, [0.0, 0.0, 0.0])
+            values = q_table.get(state)
+            if values is None:
+                previous = lookup_values(q_table, state)
+                values = q_table.setdefault(
+                    state, previous[:] if previous is not None else [0.0, 0.0, 0.0]
+                )
 
             legal_actions = safe_actions(view)
             if rng.random() < epsilon:
@@ -128,7 +161,7 @@ def train(episodes=EPISODES, maps=MAPS, seed=SEED):
             if done:
                 target = reward
             else:
-                next_values = q_table.get(next_state, [0.0, 0.0, 0.0])
+                next_values = lookup_values(q_table, next_state) or [0.0, 0.0, 0.0]
                 target = reward + GAMMA * max(
                     next_values[action] for action in safe_actions(next_view)
                 )
@@ -170,7 +203,12 @@ def train_parallel(
         for index, env in enumerate(environments):
             view = views[index]
             state = features(view)
-            values = q_table.setdefault(state, [0.0, 0.0, 0.0])
+            values = q_table.get(state)
+            if values is None:
+                previous = lookup_values(q_table, state)
+                values = q_table.setdefault(
+                    state, previous[:] if previous is not None else [0.0, 0.0, 0.0]
+                )
             legal_actions = safe_actions(view)
             if rng.random() < epsilon:
                 action = rng.choice(legal_actions)
@@ -183,7 +221,7 @@ def train_parallel(
             if done:
                 target = reward
             else:
-                next_values = q_table.get(next_state, [0.0, 0.0, 0.0])
+                next_values = lookup_values(q_table, next_state) or [0.0, 0.0, 0.0]
                 target = reward + GAMMA * max(
                     next_values[action] for action in safe_actions(next_view)
                 )
@@ -192,6 +230,8 @@ def train_parallel(
 
             if done:
                 completed += 1
+                if completed >= episodes:
+                    break
                 environments[index] = SnakeEnv(
                     rng.choice(maps),
                     seed + 1000 + completed,
@@ -234,8 +274,8 @@ if __name__ == "__main__":
         table = train_parallel(
             episodes=args.episodes,
             initial_q_table=load_q_table() if args.continue_training else None,
-            epsilon_start=0.25 if args.continue_training else EPSILON_START,
-            epsilon_end=0.05 if args.continue_training else EPSILON_END,
+            epsilon_start=0.015 if args.continue_training else EPSILON_START,
+            epsilon_end=0.001 if args.continue_training else EPSILON_END,
         )
     else:
         table = train(episodes=args.episodes)

@@ -21,9 +21,9 @@ change the training budget or `--sequential` to run one environment.
 instead of discarding what the snake has already learned.
 
 After training, run `python ..\tournament.py` and keep the new table only if
-its measured average improves. The current checked-in baseline averages 8.7
-apples across the official 80-game tournament; this is well above random but
-below the current 38.7-apples benchmark.
+its measured average improves. The current table averages 14.8 apples across
+the official 80-game tournament (22.1, 11.8, 9.8, and 15.8 per map). Žan's
+measured average is 38.6, so this table is improved but does not beat him yet.
 
 ## Policy and training
 

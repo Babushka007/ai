@@ -23,6 +23,48 @@ def load_q_table():
 _q_table = load_q_table()
 
 
+def lookup_values(table, state):
+    values = table.get(state)
+    if values is None and state[-1] != 0:
+        # Older tables were trained while the reachable-area feature was zero.
+        return table.get(state[:-1] + (0,))
+    return values
+
+
+def free_ratio(view):
+    width = view.width
+    size = view.height * width
+    divisor = max(1, size // 10)
+    limit = 9 * divisor
+    blocked = bytearray(size)
+    for row, column in view.walls:
+        blocked[row * width + column] = 1
+    for row, column in view.snake[1:-1]:
+        blocked[row * width + column] = 1
+
+    start = view.snake[0][0] * width + view.snake[0][1]
+    blocked[start] = 2
+    stack = [start]
+    count = 0
+    while stack and count < limit:
+        cell = stack.pop()
+        count += 1
+        row, column = divmod(cell, width)
+        if row > 0 and not blocked[cell - width]:
+            blocked[cell - width] = 2
+            stack.append(cell - width)
+        if row + 1 < view.height and not blocked[cell + width]:
+            blocked[cell + width] = 2
+            stack.append(cell + width)
+        if column > 0 and not blocked[cell - 1]:
+            blocked[cell - 1] = 2
+            stack.append(cell - 1)
+        if column + 1 < width and not blocked[cell + 1]:
+            blocked[cell + 1] = 2
+            stack.append(cell + 1)
+    return min(9, count // divisor)
+
+
 def features(view):
     head_row, head_column = view.snake[0]
     food_row, food_column = view.food or view.snake[0]
@@ -46,26 +88,13 @@ def features(view):
         and 0 <= head_row + dr < view.height
         and 0 <= head_column + dc < view.width
     )
-    head = view.snake[0]
-    blocked = set(view.walls) | set(view.snake[:-1])
-    stack = [head]
-    reachable = set()
-    while stack:
-        row, column = stack.pop()
-        if (row, column) in reachable or (row, column) in blocked:
-            continue
-        if not (0 <= row < view.height and 0 <= column < view.width):
-            continue
-        reachable.add((row, column))
-        stack.extend(((row - 1, column), (row + 1, column),
-                      (row, column - 1), (row, column + 1)))
-    free_ratio = min(9, len(reachable) // max(1, (view.height * view.width // 10)))
+    free_space = free_ratio(view)
     return danger + heading + food + (
         distance,
         length_bucket,
         tail_distance,
         free_adjacent,
-        free_ratio,
+        free_space,
     )
 
 
@@ -88,7 +117,7 @@ def safe_actions(view):
 
 def act(view):
     state = features(view)
-    values = _q_table.get(state)
+    values = lookup_values(_q_table, state)
     choices = safe_actions(view)
     if values is None:
         return choices[0]
