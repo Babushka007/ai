@@ -6,9 +6,9 @@ Q-learning agent for the four tournament maps. `agent.py` loads the adjacent
 ## Run
 
 ```powershell
-cd snake\Klavs
+cd snake\Klavs\Klavs_v1
 python train.py
-python ..\tournament.py
+python ..\..\tournament.py
 python live.py
 python live_four.py
 python live_lab.py

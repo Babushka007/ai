@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
+ROOT = HERE.parent.parent
 UI_KIT_ROOT = ROOT / "zans_sulojevs"
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(ROOT))

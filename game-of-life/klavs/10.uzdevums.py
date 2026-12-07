@@ -122,6 +122,7 @@ class GameOfLife:
             highlightthickness=0,
         )
         self.speed.set(self.delay)
+        self.speed.pack(anchor="w", pady=(0, 8))
 
     def change_speed(self, value):
         self.delay = int(value)
