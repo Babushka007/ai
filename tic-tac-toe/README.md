@@ -10,9 +10,7 @@ obligātās funkcijas, bots tiek izlaists, un konsolē parādās iemesls.
 | Fails | Nozīme |
 |---|---|
 | `main.py` | Turnīrs |
-| `gui.py` | Spēle pret botu: var izvēlēties standarta, vieglo vai gudro botu un to, kurš sāk |
-| `bot.py`, `bot_easy.py`, `bot_smart.py` | Boti, ko lieto `gui.py` (turnīrā nepiedalās) |
-| `test_game.py` | Testi failam `bot.py` |
+| `singleplayer.py` | Spēle pret jebkuru turnīra botu bez Swap2: tu esi X un sāc pirmais; iekrāso pretinieka trijniekus un četriniekus, 3 krāsu paletes |
 | `Test1` – `Test4`, `peteris_punins` | Testa boti |
 
 ## Kur to izmanto praksē
