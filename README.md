@@ -3,21 +3,21 @@
 ## Iesniegtie darbi
 
 Atjaunots 2026-12-10. Skaitlis — darba vērtējums punktos, **X** — iesniegts, vēl nav novērtēts,
-**–** — nav iesniegts, tukšs lauks — darbs vēl nav uzdots.
+**–** — nav iesniegts, tukšs lauks — darbs vēl nav uzdots. **Kopā** — visu novērtēto darbu punktu summa.
 Par ko atņemti punkti, jautājumi aizstāvēšanai un piezīmes (liekie faili, kas jāizlabo) ir sadaļā
 [Vērtējumi](#vērtējumi) faila beigās.
 
-| Students | Game of Life | Labirints | Tic-Tac-Toe | Blackjack | IMDB | Ceļa zīmes | Čūska |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| [Ance](https://github.com/Babushka007/ai) | X | 1,0 | – | 1,0 | 0,9 | 1,0 | – |
-| [Artūrs Krauklis](https://github.com/Krauklitis349-cloud/ai) | X | 0,6 | – | 1,0 | 0,9 | – | 0,8 |
-| [Karlis](https://github.com/Shamejs/ai) | X | 0,7 | – | 1,0 | – | – | 0,9 |
-| [Klāvs Barons-Kaupa](https://github.com/Klaavs451/ai) | X | 0,9 | 1,0 | 1,0 | 1,0 | 0,9 | 0,7 |
-| [Undine Stafecka](https://github.com/undinestafecka1/ai) | X | 1,0 | 1,0 | 1,0 | – | – | – |
-| [Valters](https://github.com/valt3rs/MI_kurss) | X | 0,7 | – | 0,9 | – | – | – |
-| [Zane Goldmane](https://github.com/littlezany/ai) | X | 1,0 | 0,9 | 1,0 | 0,8 | 1,0 | 1,0 |
-| [Žans Sulojevs](https://github.com/exploit123321/ai) | X | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 |
-| [Ņikita](https://github.com/nikadon54-pixel/ai) | – | – | – | – | – | – | – |
+| Students | Game of Life | Labirints | Tic-Tac-Toe | Blackjack | IMDB | Ceļa zīmes | Čūska | Kopā |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| [Ance](https://github.com/Babushka007/ai) | X | 1,0 | 1,0 | 1,0 | 0,9 | 1,0 | – | **4,9** |
+| [Artūrs Krauklis](https://github.com/Krauklitis349-cloud/ai) | X | 0,6 | – | 1,0 | 0,9 | – | 0,8 | **3,3** |
+| [Karlis](https://github.com/Shamejs/ai) | X | 0,7 | – | 1,0 | – | – | 0,9 | **2,6** |
+| [Klāvs Barons-Kaupa](https://github.com/Klaavs451/ai) | X | 0,9 | 1,0 | 1,0 | 1,0 | 0,9 | 0,7 | **5,5** |
+| [Undine Stafecka](https://github.com/undinestafecka1/ai) | X | 1,0 | 1,0 | 1,0 | – | – | – | **3,0** |
+| [Valters](https://github.com/valt3rs/MI_kurss) | X | 0,7 | – | 0,9 | – | – | – | **1,6** |
+| [Zane Goldmane](https://github.com/littlezany/ai) | X | 1,0 | 0,9 | 1,0 | 0,8 | 1,0 | 1,0 | **5,7** |
+| [Žans Sulojevs](https://github.com/exploit123321/ai) | X | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 | **6,0** |
+| [Ņikita](https://github.com/nikadon54-pixel/ai) | – | – | – | – | – | – | – | – |
 
 Ja tavs darbs ir gatavs, bet tabulā nav atzīmēts, iesūti to ar Pull Request.
 
@@ -93,6 +93,16 @@ Jautājumi:
 3. Kāpēc pie 16 pret 10 bots paliek, ja patiesais skaits ≥ 0, bet citādi velk?
 4. Kāpēc `decide_action` atlikušās kavas rēķina no `len(history)`, nevis izmanto `decks_remaining`?
 5. Kāpēc dubulto mīksto 19 pret 6? Vai tas ir pareizi, ja dīleris apstājas pie mīkstā 17?
+
+**Tic-Tac-Toe: 1,0**
+
+Jautājumi:
+
+1. Kā `_move_score` novērtē rūtiņu? Kāpēc ņem tikai tos 5 rūtiņu logus, kuros nav pretinieka figūru?
+2. Ko nozīmē otrā svaru tabula (90, 880, 5000)? Kad tā tiek izmantota?
+3. `get_move` bloķē tikai tad, ja pretinieks var uzvarēt jau nākamajā gājienā. Kas notiek ar atvērtu trijnieku?
+4. Kad `swap2_respond` izvēlas `PLACE_TWO`, nevis krāsu? Kāpēc `X` un `O` gājienus novērtēt atsevišķi var būt kļūda?
+5. Kāpēc bots zaudē Test1 un studentu botiem? Ko tu uzlabotu vispirms?
 
 **IMDB: 0,9**
 
