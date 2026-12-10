@@ -15,7 +15,8 @@ MOVE_LIMIT = 0.05  # sekundes vienam gājienam
 
 def load_agents():
     agents = []
-    for path in sorted(ROOT.glob("*/agent.py")):
+    agent_paths = list(ROOT.glob("*/agent.py")) + list(ROOT.glob("*/*/agent.py"))
+    for path in sorted(agent_paths):
         try:
             spec = importlib.util.spec_from_file_location(f"snake_{path.parent.name}", path)
             module = importlib.util.module_from_spec(spec)
