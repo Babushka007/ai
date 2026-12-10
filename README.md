@@ -9,14 +9,14 @@ Par ko atņemti punkti, jautājumi aizstāvēšanai un piezīmes (liekie faili, 
 
 | Students | Game of Life | Labirints | Tic-Tac-Toe | Blackjack | IMDB | Ceļa zīmes | Čūska |
 |---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| [Ance](https://github.com/Babushka007/ai) | X | 1,0 | – | 1,0 | X | X | – |
-| [Artūrs Krauklis](https://github.com/Krauklitis349-cloud/ai) | X | 0,6 | – | 1,0 | X | – | X |
-| [Karlis](https://github.com/Shamejs/ai) | X | 0,7 | – | 1,0 | – | – | X |
-| [Klāvs Barons-Kaupa](https://github.com/Klaavs451/ai) | X | 0,9 | X | 1,0 | X | X | X |
-| [Undine Stafecka](https://github.com/undinestafecka1/ai) | X | 1,0 | X | 1,0 | – | – | – |
+| [Ance](https://github.com/Babushka007/ai) | X | 1,0 | – | 1,0 | 0,9 | 1,0 | – |
+| [Artūrs Krauklis](https://github.com/Krauklitis349-cloud/ai) | X | 0,6 | – | 1,0 | 0,9 | – | 0,8 |
+| [Karlis](https://github.com/Shamejs/ai) | X | 0,7 | – | 1,0 | – | – | 0,9 |
+| [Klāvs Barons-Kaupa](https://github.com/Klaavs451/ai) | X | 0,9 | 1,0 | 1,0 | 1,0 | 0,9 | 0,7 |
+| [Undine Stafecka](https://github.com/undinestafecka1/ai) | X | 1,0 | 1,0 | 1,0 | – | – | – |
 | [Valters](https://github.com/valt3rs/MI_kurss) | X | 0,7 | – | 0,9 | – | – | – |
-| [Zane Goldmane](https://github.com/littlezany/ai) | X | 1,0 | X | 1,0 | X | X | X |
-| [Žans Sulojevs](https://github.com/exploit123321/ai) | X | 1,0 | X | 1,0 | X | X | X |
+| [Zane Goldmane](https://github.com/littlezany/ai) | X | 1,0 | 0,9 | 1,0 | 0,8 | 1,0 | 1,0 |
+| [Žans Sulojevs](https://github.com/exploit123321/ai) | X | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 |
 | [Ņikita](https://github.com/nikadon54-pixel/ai) | – | – | – | – | – | – | – |
 
 Ja tavs darbs ir gatavs, bet tabulā nav atzīmēts, iesūti to ar Pull Request.
@@ -94,6 +94,34 @@ Jautājumi:
 4. Kāpēc `decide_action` atlikušās kavas rēķina no `len(history)`, nevis izmanto `decks_remaining`?
 5. Kāpēc dubulto mīksto 19 pret 6? Vai tas ir pareizi, ja dīleris apstājas pie mīkstā 17?
 
+**IMDB: 0,9**
+
+Atņemts:
+
+- I3 Interaktīvi, 3 kļūdas izskaidrotas (−0,1): Interaktīvā pārbaude ar varbūtību ir, bet 3 pārliecinātāko kļūdu iemesli ir tikai automātiski (`review_error_cues`) un izdrukāti konsolē; nekur nav pierakstīti un izskaidroti.
+
+Jautājumi:
+
+1. Ko dod simbolu n-grammas (`analyzer="char"`, 3–5) papildus vārdiem?
+2. Kā darbojas `RandomizedSearchCV` un krosvalidācija? Kāpēc testa kopa tur netiek izmantota?
+3. Kāpēc LinearSVC vajag kalibrēšanu, lai iegūtu `predict_proba`?
+4. Ko dara `remove_training_leakage`, un kāpēc tas svarīgi?
+5. Izvēlies vienu no 3 pārliecinātākajām kļūdām un paskaidro to pati.
+
+**Ceļa zīmes: 1,0**
+
+Treniņu nepalaidu (CPU, stundas): vērtēts pēc koda, `report.html` un `results.json`.
+
+Piezīme: kļūdu skaidrojumi ir ģenerēti automātiski pēc attēla gaišuma un asuma, nevis rakstīti pēc attēla apskates.
+
+Jautājumi:
+
+1. Ko dara konvolūcijas slānis? Ko rāda tavas *feature maps*?
+2. Kāpēc normalizācija pēc katra konvolūcijas slāņa deva lielāko pieaugumu (+9 pp)?
+3. Kāpēc `Roi` izgriešana palīdz?
+4. Kā tavs kods nosaka, ka attēls ir „tumšs” vai „izplūdis”? Vai tas tiešām ir kļūdas iemesls?
+5. Kāpēc spoguļošanu neizmanto?
+
 ### Artūrs Krauklis
 
 **Labirints: 0,6**
@@ -122,16 +150,43 @@ Jautājumi:
 4. Kāpēc tik agresīvas likmes palielina bankrota risku?
 5. Tu dubulto mīksto 13–16 pret dīlera 3. Ko par to saka pamatstratēģija?
 
+**IMDB: 0,9**
+
+Atņemts:
+
+- I3 Interaktīvi, 3 kļūdas izskaidrotas (−0,1): `--interactive` strādā, bet 3 pārliecinātākās kļūdas nav izskaidrotas: atskaitē tikai ID un termini, README vispārīgi apraksta vienu.
+
+Jautājumi:
+
+1. Kā `TfidfVectorizer` pārvērš tekstu vektorā? Kāpēc vektors ir „retināts”?
+2. Kāpēc bigrammas ar 50 000 pazīmēm bija labākas par 20 000?
+3. Kāpēc Naive Bayes ir vājāks par loģistisko regresiju? Ko nozīmē „naivais” pieņēmums?
+4. Izvēlies vienu no 3 pārliecinātākajām kļūdām un paskaidro, kāpēc modelis kļūdījās.
+5. Kāpēc tev ir sava `load_data.py` kopija, nevis kopīgā `imdb/load_data.py`?
+
+**Čūska: 0,8**
+
+Atņemts:
+
+- C1 Mācās ar Q tabulu, bez stratēģijas (−0,1): Q tabula, bet trenēta ar paša pārveidotu vidi un kartēm (12 × 16 bez malu sienām), nevis ar kopīgo `snake_env.py`.
+- C4 Uzlabojumi, nejaušais, pārnese (−0,1): `train.py` un testi krīt: `FileNotFoundError: maps/karte_4.txt`. Pārnese mērīta citā vidē, rezultāti nav salīdzināmi.
+
+Kopīgais `snake/tournament.py` (20 spēles × 4 kartes): 7,8 vidēji (7. vieta no 8). Kļūdu un laika pārsniegumu nav.
+
+Jautājumi:
+
+1. Ko nozīmē katrs loceklis Q atjaunošanas formulā?
+2. Kāpēc tava čūska trenēta citā vidē, un kā tas ietekmē turnīra rezultātu?
+3. Kas ir stāvokļu „aliasing” (README), un kā tavas pazīmes to mazina?
+4. Kas notiek, ja ε visu laiku ir 0? Ja 1?
+5. Kāpēc bāzes aģents kartēs ar sienām spēlē sliktāk?
+
 **Piezīmes**
 
 Game of Life, IMDB un Čūska paņemti no Artūra repozitorija 2026-12-04 bez Pull Request: tie bija mapē
 `tic-tac-toe/Arturs bez z/`. Tagad tie ir mapēs `game-of-life/Arturs/`, `imdb/Arturs/` un `snake/Arturs/`.
 
 Tic-Tac-Toe: mapē `Arturs bez z/` ir tikai `gui.py`, identisks kopīgajam. Lai ieskaitītu darbu, jāiesūta savs `bot.py`.
-
-Čūska: aģents trenēts ar paša pārveidotu vidi un citām kartēm (12 × 16 bez malu sienām, papildu `karte_4`), tāpēc
-README rezultāti nav salīdzināmi. `agent.py` turnīrā darbojas, bet `train.py`, `live.py` un `test_snake.py` meklē
-`karte_4` un ar kopīgo vidi nestrādā. Jāpārtrenē ar kopīgo `snake_env.py`.
 
 ### Kārlis
 
@@ -160,12 +215,25 @@ Jautājumi:
 3. Kāpēc likme ir ierobežota līdz 5 vienībām (50)?
 4. Kāpēc `bot.py` ielādē citu failu caur `importlib`, nevis ar parastu `import`?
 
+**Čūska: 0,9**
+
+Atņemts:
+
+- C1 Mācās ar Q tabulu, bez stratēģijas (−0,1): Kartēs, kuru sienas atpazīst, aģents iet pa iepriekš aprēķinātu Hamiltona ciklu (`cycle.py`); Q tabula tikai rezervei. Ar roku rakstīta stratēģija (noteikumi 4.1).
+
+Kopīgais `snake/tournament.py` (20 spēles × 4 kartes): 55,0 vidēji, 1. vieta, bet tikai Hamiltona cikla dēļ. Kļūdu un laika pārsniegumu nav.
+
+Jautājumi:
+
+1. Ko nozīmē katrs loceklis Q atjaunošanas formulā?
+2. Kas ir Hamiltona cikls, un kāpēc čūska pa to nekad neietriecas sevī?
+3. Kāpēc noteikumi aizliedz šādu stratēģiju? Cik ābolu tavs aģents apēd tikai ar Q tabulu?
+4. Kāpēc E3 (papildu pazīmes) bija daudz sliktāks par E1?
+5. Kas notiek, ja ε visu laiku ir 0?
+
 **Piezīmes**
 
 Game of Life: fails `Game of life Kārlis.py` ir mapes `game-of-life/` saknē, nevis savā mapē `game-of-life/Karlis/`.
-
-Čūska: aģents kartēs, kuru sienas tas atpazīst, iet pa iepriekš aprēķinātu Hamiltona ciklu (`cycle.py`), un Q tabulu
-lieto tikai kā rezervi. Tā ir ar roku rakstīta stratēģija, ko noteikumi (4.1) aizliedz; aģentam jāmācās pašam.
 
 ### Klāvs Barons-Kaupa
 
@@ -196,10 +264,63 @@ Jautājumi:
 4. Kāpēc „aizdomīgā” kurpē bots nedala un nedubulto? Vai turnīrā tas kādreiz notiek?
 5. Kāpēc nedubulto 11 pret dūzi?
 
-**Piezīmes**
+**Tic-Tac-Toe: 1,0**
 
-Čūska: iesniegtas divas versijas, `snake/Klavs/Klavs_v1/` un `snake/Klavs/Klavs_v2/`, un turnīrā piedalās abas.
-Jānorāda, kura ir galvenā, vai otra jāizņem.
+Piezīme: README liek palaist `klava_bots.py` (GUI un `--test`), bet tāda faila mapē nav.
+
+Jautājumi:
+
+1. Kā darbojas alfa-beta nogriešana? Kāpēc kandidātu kārtība ietekmē, cik daudz nogriež?
+2. Tavs novērtējums skaita visus 5 rūtiņu logus. Kāpēc logs ar pretinieka figūru dod 0?
+3. Kāpēc aizsardzības vērtībai ir reizinātājs 1,1 (`defense * 11 // 10`)?
+4. Meklēšana ir tikai 3 pusgājienus dziļa. Kā pretinieks var tevi pieķert ar dubultu draudu, ko tu neredzi?
+5. Kāpēc `swap2_respond` nekad neizvēlas `PLACE_TWO`?
+
+**IMDB: 1,0**
+
+Jautājumi:
+
+1. Kā TF-IDF pārvērš atsauksmi skaitļos? Ko dara `sublinear_tf`?
+2. Kāpēc `max_features=20000` bija labāk nekā neierobežota vārdnīca ar to pašu `C`?
+3. Ko nozīmē `C=30`, un kāpēc to izvēlējies validācijā, nevis testā?
+4. Kāpēc stop-vārdu saraksts pasliktina rezultātu?
+5. Kā `predict.py` atrod „ietekmīgākos vārdus” konkrētai atsauksmei?
+
+**Ceļa zīmes: 0,9**
+
+Atņemts:
+
+- S3 Eksperimenti, acc, macro F1, kļūdas (−0,1): 5 eksperimenti, tests 98,66 %, macro F1 0,982, bet 3 kļūdas nav izskaidrotas: tabulā „kļūdas iemesls jāvērtē attēlā”, tikai izmērs un gaišums.
+
+Treniņu nepalaidu (CPU, stundas): vērtēts pēc koda, `report.html` un `results.json`.
+
+Jautājumi:
+
+1. Ko dara konvolūcijas slānis? Ko rāda 6. attēls?
+2. Kāpēc E1 bāzes modelim validācijā tikai 73,8 %?
+3. Kāpēc augmentācijā nelieto spoguļošanu?
+4. Paskaidro, kāpēc modelis 100 km/h sajauca ar 120 km/h ar 100 % pārliecību.
+5. Kāpēc „Bīstami pagriezieni” jaucas ar „Krustojums ar mazāk svarīgu ceļu”?
+
+**Čūska: 0,7**
+
+Atņemts:
+
+- C1 Mācās ar Q tabulu, bez stratēģijas (−0,1): Q tabula izvēlas tikai no `safe_actions`: ar roku rakstīts filtrs izmet gājienus, pēc kuriem nāve 1–2 soļos.
+- C4 Uzlabojumi, nejaušais, pārnese (−0,1): Nav ≥ 3 uzlabojumu tabulas ar rezultātiem, nav salīdzinājuma ar nejaušo; sava karte `karte_klavs` ir kopīgajā `maps/` un izmantota treniņā, tātad pārneses nav.
+- C5 `report.html` ar 5 atskaitēm (−0,1): Nav „pirms un pēc” (10/100/1000 spēles); atskaites bez numuriem.
+
+Kopīgais `snake/tournament.py` (20 spēles × 4 kartes): v2 26,3, v1 14,8. Kļūdu un laika pārsniegumu nav.
+
+Piezīme: iesniegtas divas versijas, un turnīrā piedalās abas. Jāatstāj viena.
+
+Jautājumi:
+
+1. Ko nozīmē katrs loceklis Q atjaunošanas formulā?
+2. `safe_actions` izmet nāvējošus gājienus pirms Q tabulas. Vai tā vēl ir čūska, kas pati iemācās nesadurties?
+3. Kāpēc validācijai lieto citas sēklas nekā treniņam un turnīram?
+4. Kāpēc Q tabula nederētu, ja stāvoklis būtu viss laukums?
+5. Kuru versiju (v1 vai v2) atstāsi, un ar ko tās atšķiras?
 
 ### Undīne Stafecka
 
@@ -226,6 +347,16 @@ Jautājumi:
 4. Kāpēc dīlera rekursija apstājas pēc 4 kārtīm, bet spēlētāja pēc 3? Ko tas maina?
 5. Kāpēc dalīšanu izvēlas pēc tabulas, nevis pēc EV aprēķina?
 6. Kā tavs bots ņem vērā, ka turnīrā dīleris pirms gājieniem nepārbauda Blackjack?
+
+**Tic-Tac-Toe: 1,0**
+
+Jautājumi:
+
+1. Kā `_line_score` novērtē rūtiņu? Kāpēc pretinieka līnijām svars 1,35, nevis 1?
+2. Kāpēc vērtība aug kā `10 ** (garums − 1)`?
+3. Bots skatās tikai vienu gājienu uz priekšu. Kāds pretinieka gājiens to pieķer?
+4. Kad `swap2_respond` izvēlas `PLACE_TWO`? Vai pēc 2 `X` un 1 `O` tas vispār var notikt?
+5. Kā tavs GUI atdala spēles loģiku no bota lēmumiem?
 
 **Piezīmes**
 
@@ -291,6 +422,64 @@ Jautājumi:
 5. Tava likme ir `bankroll · pārsvars / 1,3` ar robežu bankroll/10. Tā ir Kellija formula. Kāpēc pie patiesā
    skaita +5 likme ir tikai 17?
 
+**Tic-Tac-Toe: 0,9**
+
+Atņemts:
+
+- T4 Laiks (−0,1): Lielākais 0,82 s; 145 no 260 izsaukumiem virs 0,5 s (budžets 0,80 s). Limits 1 s, bet rezerve maza.
+
+Jautājumi:
+
+1. Kas ir negamax, un kā tas atšķiras no minimaksa? Kāpēc rezultātam maina zīmi (`-_negamax(...)`)?
+2. Kam vajadzīga transpozīciju tabula, un kā strādā Zobrist jaucējkods?
+3. Ko nozīmē karodziņi `TT_EXACT`, `TT_ALPHA`, `TT_BETA`?
+4. Kā `_seg_level` atšķir `FOUR` no `OPEN4` un `OPEN3`?
+5. Kas ir kvīsence (`_quiescence`), un kāpēc tā turpina tikai ar piespiedu blokiem?
+6. Kāpēc bots dažreiz domā 0,82 s? Kā samazinātu laiku, nezaudējot spēku?
+
+**IMDB: 0,8**
+
+Atņemts:
+
+- I3 Interaktīvi, 3 kļūdas izskaidrotas (−0,1): `--interactive` ir, bet `top_errors.html` tikai parāda 3 kļūdas, neskaidro iemeslu.
+- I5 Palaižams, bez datiem, atskaite (−0,1): Nepalaižas no repozitorija: `ModuleNotFoundError: load_data` (mape `imdb` netiek pievienota `sys.path`, kā prasa noteikumi). Ar `PYTHONPATH=imdb` strādā līdz galam.
+
+Piezīme: `sentiment_model.py` izmanto `clean_text` no kopīgā `imdb/load_data.py`. Zane to pārrakstīja savā PR
+(slenga vārdu saraksti un marķieri `__negative_...__`), un tagad tas ir kopīgajā failā, nevis Zanes mapē.
+
+Jautājumi:
+
+1. Kā TF-IDF pārvērš atsauksmi skaitļos?
+2. Ko dara tavi slenga marķieri `__negative_bad__`? Kāpēc tas var palīdzēt, ja modelis jau redz vārdu „bad”?
+3. Tu izvēlies labāko modeli pēc testa kopas F1. Kāpēc tā nedrīkst darīt? Kā to izlabot?
+4. Kāpēc saraksts `stop_words=["not","no","never"]` pasliktina rezultātu?
+5. Paskaidro vienu no 3 pārliecinātākajām kļūdām `top_errors.html`.
+6. Kāpēc tava `clean_text` ir kopīgajā `load_data.py`, nevis tavā mapē?
+
+**Ceļa zīmes: 1,0**
+
+Treniņu nepalaidu (CPU, stundas): vērtēts pēc koda, `report.html` un `results.json`.
+
+Jautājumi:
+
+1. Ko dara konvolūcijas slānis? Ko redzi savās *feature maps* (7. att.)?
+2. Kurā epohā sākās pārmācīšanās, un kā to mazināji?
+3. Kāpēc treniņu un validāciju nedrīkst dalīt nejauši pa attēliem?
+4. Kāpēc augmentācija un klašu svari tika atmesti?
+5. Kāpēc ar accuracy vien nepietiek?
+
+**Čūska: 1,0**
+
+Kopīgais `snake/tournament.py` (20 spēles × 4 kartes): 9,6 vidēji (6. vieta no 8). Kļūdu un laika pārsniegumu nav.
+
+Jautājumi:
+
+1. Ko nozīmē katrs loceklis Q atjaunošanas formulā?
+2. Kas notiek, ja ε visu laiku ir 0? Ja 1?
+3. Tavā tabulā labākais aģents kopumā ir vājāks par bāzes aģentu. Kāpēc tā var būt, un kāpēc to sauc par labāko?
+4. Kāpēc bāzes aģents kartēs ar sienām spēlē sliktāk?
+5. Kāpēc atalgojums par tuvošanos ābolam var arī kaitēt?
+
 ### Žans Sulojevs
 
 **Labirints: 1,0**
@@ -314,6 +503,51 @@ Jautājumi:
    un mediānu.
 5. Pāru mērījumā gājienu ieguvums bija 0,19 ± 0,22 procentpunkti. Ko nozīmē „nav droši izmērīts”?
 6. Kāpēc 11 pret 10 pilnā kurpē nedubulto, lai gan pamatstratēģija to dara?
+
+**Tic-Tac-Toe: 1,0**
+
+Jautājumi:
+
+1. Kā līnija tiek glabāta vienā veselā skaitlī, un kā no tā nolasa 9 rūtiņu logu?
+2. Kas ir VCF? Kāpēc tas ir lēts salīdzinājumā ar pilnu meklēšanu?
+3. Kāpēc atbilde uz četrinieku nesamazina meklēšanas dziļumu?
+4. Kāpēc novērtējumā gājiena veicējs skaitās 2×? Kā tas ietekmē vērtības svārstības starp pāra un nepāra dziļumu?
+5. Kāpēc `PLACE_TWO` nekad nav labāka izvēle par paša krāsas izvēli? Vai tas tiešām tā ir?
+6. Kāpēc ar `O` bots spēlē vājāk nekā ar `X`?
+
+**IMDB: 1,0**
+
+Jautājumi:
+
+1. Kā TF-IDF aprēķina vārda svaru atsauksmē? Ko dara `sublinear_tf`?
+2. Kāpēc bigrammas ar `C=1` deva tikai +0,14 pp, bet ar `C=30` daudz vairāk? Ko nozīmē `C` loģistiskajā regresijā?
+3. Kāpēc testa kopu nedrīkst izmantot parametru izvēlei?
+4. Kā loģistiskā regresija no svariem iegūst varbūtību `predict_proba`?
+5. Kāpēc 363 kļūdās modelis ir > 90 % pārliecināts? Ko tas saka par kalibrāciju?
+
+**Ceļa zīmes: 1,0**
+
+Treniņu nepalaidu (CPU, stundas): vērtēts pēc koda, `report.html` un `results.json`.
+
+Jautājumi:
+
+1. Ko dara konvolūcijas slānis un `MaxPool`? Kāpēc 3×3 filtri?
+2. Ko dara BatchNorm, un kāpēc tas E2 deva +6 pp?
+3. Kāpēc augmentācija 12 epohās nepalīdzēja? Kas notiktu ar garāku treniņu?
+4. Kāpēc treniņu un validāciju dala pa sērijām?
+5. Kāpēc macro F1 ir zemāks par accuracy?
+
+**Čūska: 1,0**
+
+Kopīgais `snake/tournament.py` (20 spēles × 4 kartes): 38,7 vidēji, 2. vieta aiz Kārļa (Kārlim aizliegts Hamiltona cikls), tātad faktiski labākais. Kļūdu un laika pārsniegumu nav.
+
+Jautājumi:
+
+1. Ko nozīmē katrs loceklis Q atjaunošanas formulā?
+2. Kā tava „šaurā” pazīme tiek aprēķināta? Kāpēc tā nav ceļa meklēšana?
+3. Kāpēc vajag rezerves tabulu? Kad galvenajā tabulā stāvokļa nav?
+4. Kāpēc Q tabula nederētu, ja stāvoklis būtu viss laukums?
+5. Ar ko tava čūska atšķiras no BFS?
 
 **Piezīmes**
 
