@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="lv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>GTSRB — Valters</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem;color:#222}
+img{display:block;max-width:100%;height:auto;margin:1rem auto}section{border-top:1px solid #ddd;padding:1rem 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid #ccc;padding:.45rem;text-align:left}
+.caption{text-align:center;color:#555;font-size:.9rem}code{background:#eee;padding:.15rem .3rem}
+</style></head><body>
+<h1>Ceļa zīmju atpazīšana — GTSRB</h1>
+<p>Paša veidots CNN, kas apmācīts no nulles. Treniņa/validācijas dalījums veikts pa sērijām;
+testa kopa izmantota tikai vienreizējam gala novērtējumam.</p>
+<h2>Rezultāts</h2><p>Testa accuracy: <strong>98.95%</strong>;
+macro F1: <strong>0.9866</strong>. Testa piemēros biežāk sajauktie pāri:
+120 km/h → 80 km/h (20); 60 km/h → 80 km/h (16); 80 km/h beigas → 80 km/h (12); Ceļa darbi → Luksofors (5); Apdzīšanas aizlieguma beigas → Apdzīt aizliegts (5).</p>
+<h2>Satura rādītājs</h2><ol><li><a href="#fig-1">1. att. Datu piemēri no katras klases</a></li>
+<li><a href="#fig-2">2. att. Treniņa klašu sadalījums</a></li>
+<li><a href="#fig-3">3. att. Treniņa un validācijas līknes</a></li>
+<li><a href="#fig-4">4. att. Modeļa minējumi testa attēliem</a></li>
+<li><a href="#fig-5">5. att. Testa kopas kļūdu matrica</a></li>
+<li><a href="#fig-6">6. att. Pirmā konvolūcijas slāņa filtri</a></li></ol>
+<p>Klases un datu nelīdzsvarotība redzama 1.–2. att.; mācīšanās gaita — 3. att.;
+testa piemēri un kļūdas — 4.–5. att.; filtrus var apskatīt 6. att.</p>
+<section id="fig-1"><h2>1. att. Datu piemēri no katras klases</h2><p>Attēli no visām 43 klasēm parāda vizuāli atšķirīgus, bet reizēm līdzīgus ceļa zīmju paraugus.</p><img src="class_examples.png" alt="Datu piemēri no katras klases"><p class="caption">1. attēls — Datu piemēri no katras klases.</p></section><section id="fig-2"><h2>2. att. Treniņa klašu sadalījums</h2><p>Klašu biežumi ir nevienādi, tāpēc accuracy papildina macro F1.</p><img src="class_distribution.png" alt="Treniņa klašu sadalījums"><p class="caption">2. attēls — Treniņa klašu sadalījums.</p></section><section id="fig-3"><h2>3. att. Treniņa un validācijas līknes</h2><p>Līknēs nav skaidras divu secīgu epohu pārmācīšanās pazīmes.</p><img src="training_curves.png" alt="Treniņa un validācijas līknes"><p class="caption">3. attēls — Treniņa un validācijas līknes.</p></section><section id="fig-4"><h2>4. att. Modeļa minējumi testa attēliem</h2><p>Režģī zaļais rāmis nozīmē pareizu minējumu, sarkanais — kļūdu.</p><img src="prediction_grid.png" alt="Modeļa minējumi testa attēliem"><p class="caption">4. attēls — Modeļa minējumi testa attēliem.</p></section><section id="fig-5"><h2>5. att. Testa kopas kļūdu matrica</h2><p>Diagonāle ir pareizie minējumi; sarkanās šūnas atzīmē biežākās klašu sajaukšanas.</p><img src="confusion_matrix.png" alt="Testa kopas kļūdu matrica"><p class="caption">5. attēls — Testa kopas kļūdu matrica.</p></section><section id="fig-6"><h2>6. att. Pirmā konvolūcijas slāņa filtri</h2><p>Pirmā konvolūcija reaģē uz lokālām malām, krāsu pārejām un vienkāršām formām.</p><img src="feature_maps.png" alt="Pirmā konvolūcijas slāņa filtri"><p class="caption">6. attēls — Pirmā konvolūcijas slāņa filtri.</p></section>
+<h2>Trīs pārliecinātākās kļūdas</h2>
+<p>Atlasītas kļūdaini klasificētās testa zīmes ar lielāko prognozētās klases varbūtību.
+Paskaidrojumi izmanto attēla spilgtuma, kontrasta/asuma rādītājus un zīmju kategorijas.</p>
+<table><thead><tr><th>#</th><th>Fails</th><th>Patiesā klase</th><th>Prognoze</th>
+<th>Pārliecība</th><th>Iespējamais iemesls</th></tr></thead><tbody><tr><td>1</td><td>Test/06960.png</td><td>Iebraukt aizliegts</td><td>Galvenais ceļš</td><td>100.0%</td><td>Patiesā klase ir “Iebraukt aizliegts”, bet modelis ar 102/255 spilgtumu un 72/255 kontrastu izvēlējās “Galvenais ceļš”. Redzamās formas un krāsas, visticamāk, līdzinās prognozētās klases pazīmēm.</td></tr><tr><td>2</td><td>Test/02494.png</td><td>50 km/h</td><td>30 km/h</td><td>100.0%</td><td>Patiesā klase ir “50 km/h”, bet modelis ar 46/255 spilgtumu un 16/255 kontrastu izvēlējās “30 km/h”. Abas ir apaļas ātruma ierobežojuma zīmes; mazais cipars ir izšķirošā pazīme.</td></tr><tr><td>3</td><td>Test/07330.png</td><td>100 km/h</td><td>120 km/h</td><td>100.0%</td><td>Patiesā klase ir “100 km/h”, bet modelis ar 89/255 spilgtumu un 74/255 kontrastu izvēlējās “120 km/h”. Abas ir apaļas ātruma ierobežojuma zīmes; mazais cipars ir izšķirošā pazīme.</td></tr></tbody></table>
+</body></html>

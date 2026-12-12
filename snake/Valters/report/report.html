@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="lv"><head><meta charset="utf-8">
+<title>Čūska — Valters</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;max-width:1050px;margin:2rem auto;padding:0 1rem;color:#222}
+img{display:block;max-width:100%;height:auto;margin:1rem auto}
+section{border-top:1px solid #ddd;padding:1rem 0}
+table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:.45rem;text-align:left}
+</style></head><body>
+<h1>Čūska, kas mācās — Valters</h1>
+<p>Aģents no nulles apgūst Q tabulu ar kopīgajām <code>basic_features</code> pazīmēm.
+Treniņš un turnīra vērtēšana ir atdalīti.</p>
+<h2>Satura rādītājs</h2><ol><li><a href="#fig-1">1. att. Mācīšanās līkne</a></li><li><a href="#fig-2">2. att. Pirms un pēc</a></li><li><a href="#fig-3">3. att. Aģentu salīdzinājums</a></li><li><a href="#fig-4">4. att. Nāves iemesli</a></li><li><a href="#fig-5">5. att. Siltumkarte</a></li></ol>
+<h2>Eksperimentu tabula</h2>
+<table><thead><tr><th>ID</th><th>Izmaiņa</th><th>Pēdējā 100 vidējā</th><th>Labākais</th><th>Q stāvokļi</th></tr></thead>
+<tbody><tr><td>E1</td><td>Bāze</td><td>16.19</td><td>44</td><td>256</td></tr><tr><td>E2</td><td>Lēnāka izpēte</td><td>19.17</td><td>49</td><td>254</td></tr><tr><td>E3</td><td>Vairāku karšu treniņš</td><td>11.87</td><td>42</td><td>256</td></tr><tr><td>E4</td><td>Vairākas kartes, γ=0.90</td><td>9.51</td><td>40</td><td>255</td></tr></tbody></table>
+<h2>Gala rezultāti</h2>
+<p>Nejaušais: karte_1: 0.00; karte_2: 0.00; karte_3: 0.05; karte: 0.00.</p>
+<p>Bāzes E1: karte_1: 9.40; karte_2: 2.55; karte_3: 1.45; karte: 0.30.</p>
+<p>Labākais: karte_1: 17.75; karte_2: 13.05; karte_3: 7.10; karte: 1.20.</p>
+<section id="fig-1"><h2>1. att. Mācīšanās līkne</h2><p>Slīdošais vidējais parāda katra eksperimenta mācīšanās progresu.</p><img src="learning_curves.png" alt="Mācīšanās līkne"></section><section id="fig-2"><h2>2. att. Pirms un pēc</h2><p>Attēli rāda čūskas stāvokli pēc 10, 100 un 1000 treniņa spēlēm.</p><img src="before_after.png" alt="Pirms un pēc"></section><section id="fig-3"><h2>3. att. Aģentu salīdzinājums</h2><p>Nejaušais aģents, E1 bāze un labākais Q aģents tiek vērtēti vienās sēklās.</p><img src="comparison.png" alt="Aģentu salīdzinājums"></section><section id="fig-4"><h2>4. att. Nāves iemesli</h2><p>Nāves sadalās pa sienām/malu, ķermeni un riņķošanu katrā kartē.</p><img src="deaths.png" alt="Nāves iemesli"></section><section id="fig-5"><h2>5. att. Siltumkarte</h2><p>Karstākās šūnas rāda, kur labākais aģents visbiežāk zaudē.</p><img src="heatmap.png" alt="Siltumkarte"></section>
+</body></html>
