@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="lv"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>IMDb sentimenta klasifikators</title>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;color:#20242a}
+h1,h2{color:#17365d} img{max-width:100%;height:auto} table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #ccd2da;padding:.45rem;text-align:left} th{background:#eef2f7}
+details{margin:1rem 0;padding:1rem;background:#f5f7fa} summary{cursor:pointer;font-weight:600}
+</style><body>
+<h1>IMDb filmu atsauksmju sentimenta klasifikators</h1>
+<p>Klases: 0 — negatīva; 1 — pozitīva.</p>
+<p>Teksts attīrīts no HTML tagiem, liekām atstarpēm un pārveidots mazajos burtos.
+TF–IDF pārveido vārdus un vārdu pārus skaitliskās pazīmēs; loģistiskā regresija
+iemācās to svarus. Dati sadalīti stratificēti treniņam un validācijai; testa kopa
+izmantota tikai gala novērtējumam. Labāko iestatījumu izvēlas pēc validācijas F1,
+vienādas F1 gadījumā — pēc Accuracy.</p>
+<p>Bāze testā: accuracy 88.28%, F1 88.30%.
+Labākais modelis testā: accuracy 90.63%, F1 90.63%.</p>
+<h2>Eksperimentu rezultāti validācijas kopā</h2>
+<table><thead><tr><th>Eksperiments</th><th>Accuracy</th><th>F1</th></tr></thead>
+<tbody><tr><td>Baseline</td><td>88.68%</td><td>88.82%</td></tr><tr><td>+ bigrams</td><td>88.52%</td><td>88.64%</td></tr><tr><td>+ 20k features</td><td>89.58%</td><td>89.65%</td></tr><tr><td>+ stopwords</td><td>89.64%</td><td>89.77%</td></tr><tr><td>+ min_df=3</td><td>89.54%</td><td>89.62%</td></tr><tr><td>+ sublinear TF</td><td>90.94%</td><td>90.99%</td></tr><tr><td>Naive Bayes</td><td>88.28%</td><td>88.01%</td></tr></tbody></table>
+<p>Loģistiskās regresijas C meklēts tikai validācijā: C=1: F1 89.82%, C=3: F1 90.53%, C=10: F1 90.92%, C=30: F1 90.99%, C=100: F1 90.91%.
+Stop-vārdu eksperimentā saglabāti “not”, “no” un “never”.</p>
+<h2>Ko rāda eksperimenti</h2>
+<ul>
+<li>Bigrammu pievienošana mainīja validācijas F1 par -0.18 procentpunktiem;
+tas ļauj modelim apgūt frāzes, piemēram, “not good”.</li>
+<li>Vārdnīcas palielināšana no 5 000 līdz 20 000 pazīmēm mainīja F1 par
++1.01 procentpunktiem. Vairāk pazīmju var dot noderīgus vārdus, bet arī troksni.</li>
+<li>Stop-vārdu izņemšana, saglabājot svarīgos noliegumus, mainīja F1 par
++0.12 procentpunktiem.</li>
+<li><code>min_df=3</code> atmet pazīmes, kas redzamas mazāk nekā trīs atsauksmēs; to
+validācijas rezultāts tabulā ļauj novērtēt, vai retās pazīmes palīdz.</li>
+<li>Sublinear TF mazina viena vārda atkārtojumu ietekmi. Validācija izvēlējās C=30;
+šis variants uzlaboja F1 par +2.17 procentpunktiem pret bāzi.
+Naive Bayes tajā pašā pazīmju kopā bija -2.99 procentpunktus atšķirīgs.</li>
+</ul>
+<h2>Obligātās diagrammas</h2><img src="valters_imdb_report.png" alt="Svarīgākie vārdi, kļūdu matrica un eksperimenti">
+<h2>Papildu diagnostika</h2><img src="valters_imdb_diagnostics.png" alt="Pārliecība, ROC, PR un C izvēle">
+<h2>Trīs pārliecinātākās kļūdainās prognozes</h2><details><summary>Kļūda #6245: patiesā klase 0, prognoze 1 (99.9% pārliecība)</summary><p>Daļa uzslavu attiecas uz aktiera iepriekšējām filmām, nevis uz Killshot. Vārdu svari neatšķir, uz kuru filmu atsauksmes pozitīvie apraksti attiecas.</p><p>Ietekmīgākie vārdi: wonderful (+0.50), powerful (+0.29), enjoyable (+0.25), no (-0.25), love (+0.24)</p><blockquote>Mickey Rourke hunts Diane Lane in Elmore Leonard&#x27;s Killshot It is not like Mickey Rourke ever really disappeared. He has had a steady string of appearances before he burst back on the scene. He was memorable in: Domino, Sin City, Man on Fire, Once Up</blockquote></details><details><summary>Kļūda #12061: patiesā klase 0, prognoze 1 (99.9% pārliecība)</summary><p>Marķējums 0 konfliktē ar atsauksmes izteikti pozitīvo tekstu un autora doto 9.5/10. Iespējama datu marķējuma kļūda, nevis modeļa kļūdaina teksta izpratne.</p><p>Ietekmīgākie vārdi: great (+0.70), today (+0.66), brilliant (+0.58), favorite (+0.57), is great (+0.47)</p><blockquote>This movie was pure genius. John Waters is brilliant. It is hilarious and I am not sick of it even after seeing it about 20 times since I bought it a few months ago. The acting is great, although Ricki Lake could have been better. And Johnny Depp is </blockquote></details><details><summary>Kļūda #20621: patiesā klase 1, prognoze 0 (99.9% pārliecība)</summary><p>Atsauksmē ir pozitīvas piezīmes par komiķiem, bet dominē sižeta kritika un negatīvs noslēgums. Modelis saskaita šos vārdus, nevis nosaka autora kopējo vērtējumu.</p><p>Ietekmīgākie vārdi: worst (-0.61), the worst (-0.51), plot (-0.42), unfortunately (-0.37), pointless (-0.37)</p><blockquote>This was Laurel and Hardy&#x27;s last silent film for Roach Studios. However, since the public had a real thirst for &quot;talkies&quot;, this same short was re-made by the team just a few years later with only a few small plot changes. LAUGHING GRAVY was essential</blockquote></details>
+</body></html>

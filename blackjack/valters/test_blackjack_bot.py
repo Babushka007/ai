@@ -1,10 +1,10 @@
 import random
-import runpy
 import tempfile
 import unittest
 from pathlib import Path
 
 from blackjack.valters.bot import (
+    BOT_NAME,
     STARTING_BANKROLL,
     SPEED_DELAYS,
     BlackjackGame,
@@ -16,7 +16,9 @@ from blackjack.valters.bot import (
     TrainingData,
     basic_strategy,
     choose_action,
+    decide_action,
     hand_value,
+    place_bet,
     wager_units,
 )
 
@@ -362,7 +364,12 @@ class ShoeAndTrainingTests(unittest.TestCase):
             play_out(game)
             self.assertEqual(TrainingData.load(path).rounds, 1)
 
-            broken = BlackjackGame(rng=random.Random(5), training_path=Path(directory) / "no" / "dir.json")
+            blocked_parent = Path(directory) / "not-a-directory"
+            blocked_parent.write_text("block", encoding="utf-8")
+            broken = BlackjackGame(
+                rng=random.Random(5),
+                training_path=blocked_parent / "training.json",
+            )
             broken.deal()
             play_out(broken)
             self.assertEqual(broken.phase, "complete")
@@ -428,32 +435,36 @@ class AutoPlayTests(unittest.TestCase):
             self.assertEqual(window.root.delays, [expected_delay])
 
 
-class FinalBotTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.bot = runpy.run_path(str(Path(__file__).with_name("final bot.py")))
+class TournamentBotTests(unittest.TestCase):
+    def test_bot_name_and_bets_follow_tournament_contract(self):
+        self.assertTrue(BOT_NAME)
+        for bankroll in (10, 11, 35, 200, 1000):
+            with self.subTest(bankroll=bankroll):
+                bet = place_bet(bankroll, [], 4.0)
+                self.assertIs(type(bet), int)
+                self.assertGreaterEqual(bet, 10)
+                self.assertLessEqual(bet, min(200, bankroll))
 
-    def test_tournament_action_uses_count_and_obeys_legal_actions(self):
-        action = self.bot["choose_action"](
-            {
-                "player_hand": ["10S", "6H"],
-                "dealer_upcard": "10D",
-                "true_count": 2,
-                "legal_actions": ["hit", "stand"],
-            }
+    def test_bet_falls_back_to_minimum_for_invalid_history(self):
+        self.assertEqual(place_bet(100, ["invalid"], 4.0), 10)
+
+    def test_decisions_never_use_unavailable_actions(self):
+        self.assertEqual(
+            decide_action(["5S", "6H"], "6C", [], False, False),
+            "HIT",
         )
-        self.assertEqual(action, "stand")
-
-    def test_tournament_bet_uses_embedded_profile_and_bankroll(self):
-        bet = self.bot["choose_bet"](
-            {"bankroll": 1000, "base_bet": 10, "true_count": 4}
+        self.assertEqual(
+            decide_action(["8S", "8D"], "6C", [], False, False),
+            "STAND",
         )
-        self.assertEqual(bet, 30)
+        self.assertEqual(
+            decide_action(["8S", "8D"], "6C", [], False, True),
+            "SPLIT",
+        )
 
-    def test_final_bot_embeds_four_deck_profile_and_stats_snapshot(self):
-        self.assertEqual(self.bot["DECKS"], 4)
-        self.assertEqual(self.bot["HISTORICAL_STATS"]["rounds"], 644)
-        self.assertEqual(self.bot["STRATEGY_SETTINGS"]["split_tens_threshold"], 99)
+    def test_malformed_hand_returns_safe_action(self):
+        self.assertEqual(decide_action(["not-a-card"], "6C", [], True, True), "STAND")
+        self.assertEqual(decide_action([], "6C", [], True, True), "STAND")
 
 
 if __name__ == "__main__":

@@ -1,587 +1,795 @@
-"""
-Maze solver visualiser.
-Methods: A*, BFS, DFS, dead-end filling, flood fill, Trémaux, wall follower.
+"""Matrix-style Tkinter maze solver and visual comparison tool."""
 
-Requires: matplotlib (numpy comes with it)
-Run:
-    python maze_solver.py               # starts with the built-in maze
-    python maze_solver.py my_maze.txt   # starts with a text file
+from __future__ import annotations
 
-Maze format: '#' = wall, ' ' = open, 'A' = start, 'B' = goal.
-Rows can be ragged; short rows are padded with walls.
-Load a different maze at any time with "Browse..." or by typing a path.
-"""
 import heapq
 import os
 import sys
+import tkinter as tk
 from collections import Counter, deque
-from math import cos, pi, sin
+from pathlib import Path
+from time import perf_counter
+from tkinter import filedialog, ttk
 
-import numpy as np
-import matplotlib.pyplot as plt
-from matplotlib.collections import LineCollection
-from matplotlib.widgets import Button, CheckButtons, Slider, TextBox
 
-MAZE = """
-#########################
-#A  #       #           #
-# # # ##### # ######### #
-# #   #   #   #       # #
-# ##### # ##### ##### # #
-#     # #     #     #   #
-##### # ##### ##### ### #
-#   # #     #     #   # #
-# # # ##### ##### # # # #
-# #       #     #   #   #
-# ####### ##### ####### #
-#       #     #       # #
-# ##### ##### # ##### # #
-#     #       #     #  B#
-#########################
-"""
+MAZE_DIRECTORY = Path(__file__).resolve().parent.parent
 
-DIRS = [(-1, 0), (0, 1), (1, 0), (0, -1)]  # N, E, S, W
-COLORS = ["#e6194B", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#42d4f4", "#f032e6"]
-GREY = "#9e9e9e"
-WALL_RGB = (0.13, 0.13, 0.15)
-OPEN_RGB = (1.0, 1.0, 1.0)
-START_RGB = (0.2, 0.8, 0.3)
-GOAL_RGB = (0.9, 0.2, 0.2)
+DIRS = ((-1, 0), (0, 1), (1, 0), (0, -1))
 ALLOWED = set("# AB")
+ALIASES = {
+    "X": "#",
+    "1": "#",
+    ".": " ",
+    "0": " ",
+    "S": "A",
+    "E": "B",
+    "G": "B",
+}
+
+BG = "#020704"
+PANEL = "#07140b"
+FREE = "#0b2815"
+WALL = "#183f25"
+GREEN = "#39ff14"
+GREEN_DIM = "#16833b"
+CYAN = "#00d9ff"
+RED = "#c62828"
+TEXT = "#b8ffc8"
+
+COLORS = (
+    "#39ff14",
+    "#00d9ff",
+    "#a6ff00",
+    "#7cffb2",
+    "#20e3b2",
+    "#ffe066",
+    "#ff8c42",
+)
 
 
-# ---------------------------------------------------------------- parsing
-
-def parse_maze(text):
+def parse_maze(text: str) -> tuple[list[list[str]], tuple[int, int], tuple[int, int]]:
     lines = [line.replace("\t", "    ") for line in text.splitlines()]
-    while lines and not lines[0].strip():   # drop blank lines at the top...
+    while lines and not lines[0].strip():
         lines.pop(0)
-    while lines and not lines[-1].strip():  # ...and at the bottom
+    while lines and not lines[-1].strip():
         lines.pop()
     if not lines:
-        raise ValueError("the file is empty")
+        raise ValueError("Fails ir tukss.")
 
-    width = max(len(line) for line in lines)
-    grid = [list(line.ljust(width, "#")) for line in lines]
+    width = len(lines[0])
+    if any(len(line) != width for line in lines):
+        raise ValueError("Visam rindam jabut vienaada garuma.")
+
+    grid = [[ALIASES.get(char, char) for char in line] for line in lines]
     start = goal = None
     starts = goals = 0
-    for r, row in enumerate(grid):
-        for c, ch in enumerate(row):
-            if ch not in ALLOWED:
-                raise ValueError(f"unexpected character {ch!r} on row {r + 1}")
-            if ch == "A":
-                start, starts = (r, c), starts + 1
-            elif ch == "B":
-                goal, goals = (r, c), goals + 1
+    for row, cells in enumerate(grid):
+        for column, char in enumerate(cells):
+            if char not in ALLOWED:
+                raise ValueError(f"Nederiga simbola {char!r} rinda {row + 1}.")
+            if char == "A":
+                start = (row, column)
+                starts += 1
+            elif char == "B":
+                goal = (row, column)
+                goals += 1
     if starts != 1 or goals != 1:
-        raise ValueError(f"need exactly one A and one B (found {starts} A, {goals} B)")
+        raise ValueError(f"Jabut vienam A un vienam B, atrasts {starts} A un {goals} B.")
     return grid, start, goal
 
 
-def is_open(grid, r, c):
-    return 0 <= r < len(grid) and 0 <= c < len(grid[0]) and grid[r][c] != "#"
+def discover_maze_files() -> list[Path]:
+    paths: list[Path] = []
+    for path in MAZE_DIRECTORY.rglob("*.txt"):
+        if path.name.lower() == "requirements.txt":
+            continue
+        try:
+            parse_maze(path.read_text(encoding="utf-8-sig"))
+        except (OSError, UnicodeDecodeError, ValueError):
+            continue
+        paths.append(path)
+    return sorted(paths, key=lambda item: str(item).casefold())
 
 
-def neighbors(grid, cell):
-    r, c = cell
-    for dr, dc in DIRS:
-        if is_open(grid, r + dr, c + dc):
-            yield (r + dr, c + dc)
+def is_open(grid: list[list[str]], row: int, column: int) -> bool:
+    return 0 <= row < len(grid) and 0 <= column < len(grid[0]) and grid[row][column] != "#"
 
 
-def trace(parent, start, goal):
-    """Rebuild a path from a parent dictionary."""
+def neighbors(grid: list[list[str]], cell: tuple[int, int]):
+    row, column = cell
+    for row_step, column_step in DIRS:
+        next_row = row + row_step
+        next_column = column + column_step
+        if is_open(grid, next_row, next_column):
+            yield next_row, next_column
+
+
+def trace_path(
+    parent: dict[tuple[int, int], tuple[int, int]],
+    start: tuple[int, int],
+    goal: tuple[int, int],
+) -> list[tuple[int, int]] | None:
     if goal != start and goal not in parent:
         return None
     path = [goal]
     while path[-1] != start:
         path.append(parent[path[-1]])
-    return path[::-1]
+    path.reverse()
+    return path
 
-
-def push_route(route, nxt):
-    """Keep `route` a simple path. Stepping back onto the route trims it."""
-    if nxt in route:
-        del route[route.index(nxt) + 1:]
-    else:
-        route.append(nxt)
-
-
-# ---------------------------------------------------------------- algorithms
-# Each one is a generator. It yields ('visit', cell), ('fill', cell), and
-# finally ('path', list_of_cells_or_None).
 
 def bfs(grid, start, goal):
-    parent, seen, queue = {}, {start}, deque([start])
+    parent = {}
+    seen = {start}
+    queue = deque([start])
     while queue:
-        cur = queue.popleft()
-        yield ("visit", cur)
-        if cur == goal:
+        current = queue.popleft()
+        yield "visit", current
+        if current == goal:
             break
-        for n in neighbors(grid, cur):
-            if n not in seen:
-                seen.add(n)
-                parent[n] = cur
-                queue.append(n)
-    yield ("path", trace(parent, start, goal))
+        for neighbor in neighbors(grid, current):
+            if neighbor not in seen:
+                seen.add(neighbor)
+                parent[neighbor] = current
+                queue.append(neighbor)
+    yield "path", trace_path(parent, start, goal)
 
 
 def dfs(grid, start, goal):
-    parent, seen, stack = {}, set(), [start]
+    parent = {}
+    seen = set()
+    stack = [start]
     while stack:
-        cur = stack.pop()
-        if cur in seen:
+        current = stack.pop()
+        if current in seen:
             continue
-        seen.add(cur)
-        yield ("visit", cur)
-        if cur == goal:
+        seen.add(current)
+        yield "visit", current
+        if current == goal:
             break
-        for n in neighbors(grid, cur):
-            if n not in seen:
-                parent[n] = cur
-                stack.append(n)
-    yield ("path", trace(parent, start, goal))
+        for neighbor in neighbors(grid, current):
+            if neighbor not in seen:
+                parent[neighbor] = current
+                stack.append(neighbor)
+    yield "path", trace_path(parent, start, goal)
 
 
 def astar(grid, start, goal):
-    def h(cell):
+    def heuristic(cell):
         return abs(cell[0] - goal[0]) + abs(cell[1] - goal[1])
 
-    g = {start: 0}
-    parent, closed = {}, set()
-    heap = [(h(start), 0, start)]
+    cost = {start: 0}
+    parent = {}
+    closed = set()
+    heap = [(heuristic(start), 0, start)]
+
     while heap:
-        _, gc, cur = heapq.heappop(heap)
-        if cur in closed:
+        _, current_cost, current = heapq.heappop(heap)
+        if current in closed:
             continue
-        closed.add(cur)
-        yield ("visit", cur)
-        if cur == goal:
+        closed.add(current)
+        yield "visit", current
+        if current == goal:
             break
-        for n in neighbors(grid, cur):
-            ng = gc + 1
-            if n not in closed and ng < g.get(n, float("inf")):
-                g[n] = ng
-                parent[n] = cur
-                heapq.heappush(heap, (ng + h(n), ng, n))
-    yield ("path", trace(parent, start, goal))
+        for neighbor in neighbors(grid, current):
+            next_cost = current_cost + 1
+            if neighbor not in closed and next_cost < cost.get(neighbor, float("inf")):
+                cost[neighbor] = next_cost
+                parent[neighbor] = current
+                heapq.heappush(
+                    heap,
+                    (next_cost + heuristic(neighbor), next_cost, neighbor),
+                )
+    yield "path", trace_path(parent, start, goal)
 
 
 def flood_fill(grid, start, goal):
-    """Flood outward in waves, then trace back down the distance gradient."""
-    dist = {start: 0}
+    distance = {start: 0}
     wave = [start]
-    while wave and goal not in dist:
+    while wave and goal not in distance:
         next_wave = []
-        for cell in wave:
-            yield ("visit", cell)
-            for n in neighbors(grid, cell):
-                if n not in dist:
-                    dist[n] = dist[cell] + 1
-                    next_wave.append(n)
+        for current in wave:
+            yield "visit", current
+            for neighbor in neighbors(grid, current):
+                if neighbor not in distance:
+                    distance[neighbor] = distance[current] + 1
+                    next_wave.append(neighbor)
         wave = next_wave
 
     path = None
-    if goal in dist:
-        path, cur = [goal], goal
-        while cur != start:
-            cur = next(n for n in neighbors(grid, cur)
-                       if n in dist and dist[n] == dist[cur] - 1)
-            path.append(cur)
+    if goal in distance:
+        path = [goal]
+        current = goal
+        while current != start:
+            current = next(
+                neighbor
+                for neighbor in neighbors(grid, current)
+                if neighbor in distance and distance[neighbor] == distance[current] - 1
+            )
+            path.append(current)
         path.reverse()
-    yield ("path", path)
+    yield "path", path
 
 
 def dead_end_fill(grid, start, goal):
-    """Repeatedly remove dead ends. What remains is the solution."""
-    open_cells = {(r, c) for r in range(len(grid)) for c in range(len(grid[0]))
-                  if grid[r][c] != "#"}
-    protected = (start, goal)
+    open_cells = {
+        (row, column)
+        for row in range(len(grid))
+        for column in range(len(grid[0]))
+        if grid[row][column] != "#"
+    }
+    protected = {start, goal}
 
     def degree(cell):
-        r, c = cell
-        return sum((r + dr, c + dc) in open_cells for dr, dc in DIRS)
+        row, column = cell
+        return sum(
+            (row + row_step, column + column_step) in open_cells
+            for row_step, column_step in DIRS
+        )
 
-    queue = deque(c for c in open_cells if degree(c) <= 1 and c not in protected)
+    queue = deque(
+        cell
+        for cell in open_cells
+        if degree(cell) <= 1 and cell not in protected
+    )
     while queue:
-        cell = queue.popleft()
-        if cell not in open_cells or cell in protected or degree(cell) > 1:
+        current = queue.popleft()
+        if current not in open_cells or current in protected or degree(current) > 1:
             continue
-        open_cells.remove(cell)
-        yield ("fill", cell)
-        r, c = cell
-        for dr, dc in DIRS:
-            n = (r + dr, c + dc)
-            if n in open_cells and n not in protected and degree(n) <= 1:
-                queue.append(n)
+        open_cells.remove(current)
+        yield "fill", current
+        row, column = current
+        for row_step, column_step in DIRS:
+            neighbor = (row + row_step, column + column_step)
+            if neighbor in open_cells and neighbor not in protected and degree(neighbor) <= 1:
+                queue.append(neighbor)
 
-    # Walk the remaining corridor from A to B
-    parent, seen, queue = {}, {start}, deque([start])
+    parent = {}
+    seen = {start}
+    queue = deque([start])
     while queue:
-        cur = queue.popleft()
-        if cur == goal:
+        current = queue.popleft()
+        if current == goal:
             break
-        r, c = cur
-        for dr, dc in DIRS:
-            n = (r + dr, c + dc)
-            if n in open_cells and n not in seen:
-                seen.add(n)
-                parent[n] = cur
-                queue.append(n)
-    yield ("path", trace(parent, start, goal))
+        for neighbor in neighbors(grid, current):
+            if neighbor in open_cells and neighbor not in seen:
+                seen.add(neighbor)
+                parent[neighbor] = current
+                queue.append(neighbor)
+    yield "path", trace_path(parent, start, goal)
+
+
+def push_route(route: list[tuple[int, int]], current: tuple[int, int]) -> None:
+    if current in route:
+        del route[route.index(current) + 1:]
+    else:
+        route.append(current)
 
 
 def tremaux(grid, start, goal, max_steps=None):
-    """Trémaux's algorithm: mark passages, never enter one marked twice."""
     if max_steps is None:
         max_steps = 20 * len(grid) * len(grid[0])
-    passes = Counter()  # directed traversal counts
-    cur, prev = start, None
+    passes = Counter()
+    current = start
+    previous = None
     route = [start]
-    yield ("visit", cur)
+    yield "visit", current
     for _ in range(max_steps):
-        if cur == goal:
+        if current == goal:
             break
         options = []
-        for n in neighbors(grid, cur):
-            marks = passes[(cur, n)] + passes[(n, cur)]
-            if marks < 2:  # fully explored passages are skipped
-                options.append((marks, n == prev, n))
+        for neighbor in neighbors(grid, current):
+            marks = passes[(current, neighbor)] + passes[(neighbor, current)]
+            if marks < 2:
+                options.append((marks, neighbor == previous, neighbor))
         if not options:
             break
-        _, _, nxt = min(options)  # fewest marks first, going back last
-        passes[(cur, nxt)] += 1
-        push_route(route, nxt)
-        prev, cur = cur, nxt
-        yield ("visit", cur)
-    yield ("path", route if cur == goal else None)
+        _, _, next_cell = min(options)
+        passes[(current, next_cell)] += 1
+        push_route(route, next_cell)
+        previous, current = current, next_cell
+        yield "visit", current
+    yield "path", route if current == goal else None
 
 
 def wall_follower(grid, start, goal, max_steps=None):
-    """Left-hand rule. Only reliable when walls connect to the outer border."""
     if max_steps is None:
         max_steps = 20 * len(grid) * len(grid[0])
-    heading = 1  # start facing east (N=0, E=1, S=2, W=3)
-    cur = start
+    heading = 1
+    current = start
     route = [start]
-    yield ("visit", cur)
+    yield "visit", current
     for _ in range(max_steps):
-        if cur == goal:
+        if current == goal:
             break
-        for turn in (-1, 0, 1, 2):  # left, straight, right, back
-            d = (heading + turn) % 4
-            nxt = (cur[0] + DIRS[d][0], cur[1] + DIRS[d][1])
-            if is_open(grid, *nxt):
-                heading, cur = d, nxt
-                push_route(route, cur)
-                yield ("visit", cur)
+        moved = False
+        for turn in (-1, 0, 1, 2):
+            direction = (heading + turn) % 4
+            row_step, column_step = DIRS[direction]
+            next_cell = (current[0] + row_step, current[1] + column_step)
+            if is_open(grid, *next_cell):
+                heading = direction
+                current = next_cell
+                push_route(route, current)
+                yield "visit", current
+                moved = True
                 break
-    yield ("path", route if cur == goal else None)
+        if not moved:
+            break
+    yield "path", route if current == goal else None
 
 
-METHODS = [
+METHODS = (
     ("A*", astar),
     ("BFS", bfs),
     ("DFS", dfs),
     ("Dead-end filling", dead_end_fill),
     ("Flood fill", flood_fill),
-    ("Trémaux", tremaux),
+    ("Tremaux", tremaux),
     ("Wall follower", wall_follower),
-]
+)
 
-
-# ---------------------------------------------------------------- viewer
 
 class MazeViewer:
-    TICK_MS = 30
-    MAX_SPEED = 200
+    def __init__(self, root: tk.Tk) -> None:
+        self.root = root
+        root.title("Valters // MAZE MATRIX")
+        root.configure(bg=BG)
+        root.geometry("1120x760")
 
-    def __init__(self, text, name="built-in maze"):
-        self.grid = None
-        self.runs = []
-        self.total = 0
-        self.t = 0
-        self.acc = 0.0
+        self.paths = discover_maze_files()
+        self.current_path: Path | None = None
+        self.grid: list[list[str]] = []
+        self.start = (0, 0)
+        self.goal = (0, 0)
+        self.runs: list[dict] = []
+        self.step = 0
+        self.total_steps = 0
         self.playing = False
-        self.artists = []
-        self.name = name
+        self.after_id: str | None = None
+        self.last_frame_time = 0.0
+        self.last_status_time = 0.0
+        self.step_accumulator = 0.0
 
-        self._build_figure()
-        self.timer = self.fig.canvas.new_timer(interval=self.TICK_MS)
-        self.timer.add_callback(self._tick)
-        self.timer.start()
-        self.load_text(text, name)
+        self.method_vars: dict[str, tk.BooleanVar] = {}
+        self.map_name = tk.StringVar(value="")
+        self.speed = tk.IntVar(value=8)
+        self.status_text = tk.StringVar(value="Sagatavo labirintu...")
 
-    # ---- loading
+        self.build_ui()
+        root.bind("<space>", lambda _event: self.toggle_play())
+        root.bind("<Key-r>", lambda _event: self.reset())
+        root.bind("<Right>", lambda _event: self.move_step(1))
+        root.bind("<Left>", lambda _event: self.move_step(-1))
 
-    def load_text(self, text, name="maze"):
-        """Parse a maze, run every method, and redraw. Keeps the old maze on error."""
-        self._say(f"Loading {name}...")
-        try:
-            grid, start, goal = parse_maze(text)
-            runs = [(label, list(fn(grid, start, goal))) for label, fn in METHODS]
-        except Exception as e:
-            self._say(f"Could not load {name}: {e}")
-            return False
+        own_map = MAZE_DIRECTORY / "Valters_labirints.txt"
+        if own_map.exists():
+            self.load_file(own_map)
+        elif self.paths:
+            self.load_file(self.paths[0])
+        else:
+            self.status_text.set("Nav atrasta neviena deriga .txt karte.")
 
-        self.grid, self.start, self.goal = grid, start, goal
-        self.H, self.W = len(grid), len(grid[0])
-        self.runs = runs
-        self.total = max(len(evs) for _, evs in runs)
+    def build_ui(self) -> None:
+        style = ttk.Style(self.root)
+        style.theme_use("clam")
+        style.configure("Matrix.TLabel", background=BG, foreground=GREEN,
+                        font=("Consolas", 10))
+        style.configure("MatrixTitle.TLabel", background=BG, foreground=GREEN,
+                        font=("Consolas", 16, "bold"))
+        style.configure("Matrix.TFrame", background=BG)
+        style.configure("Matrix.TCombobox", fieldbackground=PANEL,
+                        background=PANEL, foreground=TEXT)
+        style.configure("Matrix.TCheckbutton", background=PANEL,
+                        foreground=TEXT, font=("Consolas", 11),
+                        indicatorbackground=PANEL,
+                        indicatorforeground=GREEN,
+                        padding=5)
 
-        n = len(METHODS)
-        # Small offsets keep overlapping routes visible
-        self.offsets = [(0.16 * cos(2 * pi * i / n), 0.16 * sin(2 * pi * i / n))
-                        for i in range(n)]
+        header = ttk.Frame(self.root, style="Matrix.TFrame", padding=(12, 8))
+        header.pack(fill="x")
+        ttk.Label(
+            header,
+            text="VALTERS // MAZE MATRIX",
+            style="MatrixTitle.TLabel",
+        ).pack(side="left")
+        ttk.Label(
+            header,
+            textvariable=self.status_text,
+            style="Matrix.TLabel",
+        ).pack(side="right")
 
-        self.name = name
-        self.t = 0
-        self.acc = 0.0
-        self.playing = False
-        self.btn_play.label.set_text("Play")
-        self._draw_background()
-        self.draw()
-        return True
+        content = ttk.Frame(self.root, style="Matrix.TFrame", padding=10)
+        content.pack(fill="both", expand=True)
 
-    def load_file(self, path):
-        path = path.strip().strip('"').strip("'")
-        if not path:
-            self._say("Type or browse to a .txt file first.")
-            return
-        try:
-            # utf-8-sig also handles files saved with a BOM (common on Windows)
-            with open(path, encoding="utf-8-sig") as f:
-                text = f.read()
-        except (OSError, UnicodeDecodeError) as e:
-            self._say(f"Could not open file: {e}")
-            return
-        self.path_box.set_val(path)
-        self.load_text(text, os.path.basename(path))
+        left = ttk.Frame(content, style="Matrix.TFrame")
+        left.pack(side="left", fill="both")
+        self.canvas = tk.Canvas(
+            left,
+            width=620,
+            height=620,
+            bg=PANEL,
+            highlightthickness=2,
+            highlightbackground=GREEN_DIM,
+        )
+        self.canvas.pack()
 
-    def browse(self, _event=None):
-        try:
-            import tkinter as tk
-            from tkinter import filedialog
-        except ImportError:
-            self._say("tkinter isn't available here. Type the file path in the box instead.")
-            return
-        try:
-            root = tk.Tk()
-        except tk.TclError as e:
-            self._say(f"Could not open the file dialog: {e}. Use the path box instead.")
-            return
-        root.withdraw()
-        root.attributes("-topmost", True)
-        try:
-            path = filedialog.askopenfilename(
-                title="Choose a maze file",
-                filetypes=[("Text files", "*.txt"), ("All files", "*.*")])
-        finally:
-            root.destroy()
+        right = ttk.Frame(content, style="Matrix.TFrame", padding=(12, 0))
+        right.pack(side="left", fill="both", expand=True)
+
+        ttk.Label(right, text="KARTES IZVĒLE", style="MatrixTitle.TLabel").pack(
+            anchor="w", pady=(0, 6)
+        )
+        map_frame = ttk.Frame(right, style="Matrix.TFrame")
+        map_frame.pack(fill="x", pady=(0, 12))
+
+        map_values = [path.name for path in self.paths]
+        self.map_menu = ttk.Combobox(
+            map_frame,
+            textvariable=self.map_name,
+            values=map_values,
+            state="readonly",
+            width=30,
+            style="Matrix.TCombobox",
+        )
+        self.map_menu.pack(side="left")
+        self.map_menu.bind("<<ComboboxSelected>>", lambda _event: self.change_discovered_map())
+
+        tk.Button(
+            map_frame,
+            text="Browse",
+            command=self.browse,
+            bg=GREEN_DIM,
+            fg=TEXT,
+            activebackground=GREEN,
+            activeforeground=BG,
+            relief="flat",
+            padx=10,
+        ).pack(side="left", padx=(8, 0))
+
+        ttk.Label(right, text="ALGORITMI", style="MatrixTitle.TLabel").pack(
+            anchor="w", pady=(4, 6)
+        )
+        check_frame = tk.Frame(right, bg=PANEL, padx=10, pady=8)
+        check_frame.pack(fill="x")
+        for name, _method in METHODS:
+            variable = tk.BooleanVar(value=True)
+            self.method_vars[name] = variable
+            tk.Checkbutton(
+                check_frame,
+                text=name,
+                variable=variable,
+                command=self.draw,
+                bg=PANEL,
+                fg=TEXT,
+                activebackground=PANEL,
+                activeforeground=GREEN,
+                selectcolor=GREEN_DIM,
+                highlightthickness=0,
+                bd=0,
+                font=("Consolas", 12, "bold"),
+                anchor="w",
+                padx=8,
+                pady=7,
+            ).pack(fill="x", pady=2)
+
+        ttk.Label(right, text="ĀTRUMS", style="MatrixTitle.TLabel").pack(
+            anchor="w", pady=(14, 4)
+        )
+        speed_frame = tk.Frame(right, bg=BG)
+        speed_frame.pack(fill="x")
+        tk.Label(
+            speed_frame,
+            text="Soļu mērķis sekundē",
+            bg=BG,
+            fg=TEXT,
+            font=("Consolas", 10),
+        ).pack(anchor="w")
+        self.speed_scale = tk.Scale(
+            speed_frame,
+            from_=1,
+            to=60,
+            orient="horizontal",
+            variable=self.speed,
+            bg=PANEL,
+            fg=TEXT,
+            troughcolor=GREEN_DIM,
+            activebackground=GREEN,
+            highlightthickness=0,
+            length=300,
+            showvalue=True,
+            resolution=1,
+        )
+        self.speed_scale.pack(fill="x")
+
+        button_frame = tk.Frame(right, bg=BG)
+        button_frame.pack(fill="x", pady=(16, 8))
+        self.play_button = tk.Button(
+            button_frame,
+            text="Palaist",
+            command=self.toggle_play,
+            bg=GREEN_DIM,
+            fg=TEXT,
+            activebackground=GREEN,
+            activeforeground=BG,
+            relief="flat",
+            font=("Consolas", 11, "bold"),
+            padx=12,
+            pady=8,
+        )
+        self.play_button.pack(side="left", padx=(0, 8))
+        for label, command in (
+            ("Solis >>", lambda: self.move_step(1)),
+            ("Atpakaļ", lambda: self.move_step(-1)),
+            ("Reset", self.reset),
+        ):
+            tk.Button(
+                button_frame,
+                text=label,
+                command=command,
+                bg=PANEL,
+                fg=TEXT,
+                activebackground=GREEN_DIM,
+                relief="flat",
+                font=("Consolas", 10),
+                padx=8,
+                pady=8,
+            ).pack(side="left", padx=4)
+
+        ttk.Label(right, text="STATISTIKA", style="MatrixTitle.TLabel").pack(
+            anchor="w", pady=(14, 4)
+        )
+        self.stats = tk.Text(
+            right,
+            height=10,
+            bg=PANEL,
+            fg=TEXT,
+            font=("Consolas", 10),
+            relief="flat",
+            state="disabled",
+            wrap="none",
+            padx=8,
+            pady=8,
+        )
+        self.stats.pack(fill="x")
+
+    def change_discovered_map(self) -> None:
+        name = self.map_name.get()
+        for path in self.paths:
+            if path.name == name:
+                self.load_file(path)
+                break
+
+    def browse(self) -> None:
+        path = filedialog.askopenfilename(
+            title="Izvēlies labirinta karti",
+            filetypes=(("Teksta kartes", "*.txt"), ("Visi faili", "*.*")),
+            initialdir=MAZE_DIRECTORY,
+        )
         if path:
-            self.load_file(path)
+            self.load_file(Path(path))
 
-    # ---- layout
-
-    def _build_figure(self):
-        self.fig = plt.figure(figsize=(15, 9), facecolor="white")
+    def load_file(self, path: Path) -> None:
         try:
-            self.fig.canvas.manager.set_window_title("Maze solver")
-        except AttributeError:
-            pass  # some backends have no window title
+            text = path.read_text(encoding="utf-8-sig")
+            grid, start, goal = parse_maze(text)
+        except (OSError, UnicodeDecodeError, ValueError) as error:
+            self.status_text.set(f"Kļūda: {error}")
+            return
 
-        self.ax = self.fig.add_axes([0.03, 0.06, 0.6, 0.86])
+        self.current_path = path
+        self.grid = grid
+        self.start = start
+        self.goal = goal
+        self.map_name.set(path.name)
+        self.runs = []
 
-        # Right-hand panel
-        self.fig.text(0.68, 0.955, "Maze solver", fontsize=16, weight="bold", color="#222")
-        self.fig.text(0.68, 0.905, "Show methods", fontsize=10, weight="bold", color="#555")
+        for name, method in METHODS:
+            started = perf_counter()
+            events = list(method(grid, start, goal))
+            elapsed = perf_counter() - started
+            path_event = events[-1][1] if events else None
+            visit_count = sum(1 for event, _ in events if event in ("visit", "fill"))
+            self.runs.append({
+                "name": name,
+                "events": events,
+                "visit_events": [
+                    value for event, value in events if event in ("visit", "fill")
+                ],
+                "path": path_event,
+                "elapsed": elapsed,
+                "visited": visit_count,
+                "rendered_count": 0,
+                "path_drawn": False,
+            })
 
-        names = [name for name, _ in METHODS]
-        self.ax_checks = self.fig.add_axes([0.68, 0.50, 0.28, 0.39])
-        try:
-            # Matplotlib 3.7+ lets us enlarge the boxes and the check marks
-            self.checks = CheckButtons(
-                self.ax_checks, names, [True] * len(names),
-                label_props={"fontsize": 14},
-                frame_props={"s": 260, "linewidth": 1.6},
-                check_props={"s": 180, "linewidth": 2.4})
-        except TypeError:
-            # Older matplotlib: fall back to a larger label font only
-            self.checks = CheckButtons(self.ax_checks, names, [True] * len(names))
-            for label in self.checks.labels:
-                label.set_fontsize(14)
-        for label, color in zip(self.checks.labels, COLORS):
-            label.set_color(color)
-            label.set_fontweight("bold")
-        self.checks.on_clicked(lambda _label: self.draw())
-
-        # Playback
-        self.fig.text(0.68, 0.455, "Playback", fontsize=10, weight="bold", color="#555")
-        btn_y, btn_h, btn_w = 0.405, 0.045, 0.065
-        self.btn_reset = Button(self.fig.add_axes([0.68, btn_y, btn_w, btn_h]), "Reset")
-        self.btn_back = Button(self.fig.add_axes([0.7525, btn_y, btn_w, btn_h]), "<< Back")
-        self.btn_play = Button(self.fig.add_axes([0.825, btn_y, btn_w, btn_h]), "Play")
-        self.btn_fwd = Button(self.fig.add_axes([0.8975, btn_y, btn_w, btn_h]), "Fwd >>")
-        self.btn_reset.on_clicked(lambda _: self.reset())
-        self.btn_back.on_clicked(lambda _: self.step(-1))
-        self.btn_play.on_clicked(lambda _: self.toggle_play())
-        self.btn_fwd.on_clicked(lambda _: self.step(1))
-
-        self.speed = Slider(self.fig.add_axes([0.68, 0.355, 0.28, 0.025]),
-                            "Steps/sec", 1, self.MAX_SPEED, valinit=8,
-                            valstep=1, valfmt="%d")
-
-        # Maze loading
-        self.fig.text(0.68, 0.31, "Maze file", fontsize=10, weight="bold", color="#555")
-        self.path_box = TextBox(self.fig.add_axes([0.68, 0.265, 0.28, 0.035]),
-                                "Path: ", initial="")
-        self.path_box.on_submit(self.load_file)
-        self.btn_load = Button(self.fig.add_axes([0.68, 0.215, 0.135, 0.04]), "Load path")
-        self.btn_browse = Button(self.fig.add_axes([0.825, 0.215, 0.135, 0.04]), "Browse...")
-        self.btn_load.on_clicked(lambda _: self.load_file(self.path_box.text))
-        self.btn_browse.on_clicked(self.browse)
-
-        self.status = self.fig.text(0.68, 0.165, "", fontsize=8.5, family="monospace",
-                                    va="top", linespacing=1.3, color="#222")
-        self.fig.canvas.mpl_connect("key_press_event", self._on_key)
-
-    def _draw_background(self):
-        self.ax.clear()
-        self.artists = []
-        img = np.empty((self.H, self.W, 3))
-        img[:] = OPEN_RGB
-        walls = np.array([[ch == "#" for ch in row] for row in self.grid])
-        img[walls] = WALL_RGB
-        img[self.start] = START_RGB
-        img[self.goal] = GOAL_RGB
-        self.ax.imshow(img, interpolation="nearest")
-        self.ax.set_xticks([])
-        self.ax.set_yticks([])
-        for spine in self.ax.spines.values():
-            spine.set_visible(False)
-        self.ax.set_title(self.name, fontsize=11, color="#333", pad=8)
-
-    def _say(self, msg):
-        """Show a message in the status panel without touching the maze."""
-        self.status.set_text(msg)
-        self.fig.canvas.draw_idle()
-
-    # ---- playback
-
-    def set_t(self, t):
-        self.t = max(0, min(t, self.total))
+        self.step = 0
+        self.total_steps = max(
+            (sum(1 for event, _ in run["events"] if event in ("visit", "fill"))
+             for run in self.runs),
+            default=0,
+        )
+        self.playing = False
+        self.play_button.configure(text="Palaist")
+        self.status_text.set(
+            f"{path.name} | {len(grid)}x{len(grid[0])} | atrasta karte"
+        )
         self.draw()
 
-    def step(self, n):
-        self.playing = False
-        self.btn_play.label.set_text("Play")
-        self.set_t(self.t + n)
+    def reset(self) -> None:
+        self.stop_animation()
+        self.step = 0
+        self.draw()
 
-    def reset(self):
-        self.playing = False
-        self.btn_play.label.set_text("Play")
-        self.set_t(0)
+    def move_step(self, amount: int) -> None:
+        self.stop_animation()
+        self.step = max(0, min(self.total_steps, self.step + amount))
+        self.draw()
 
-    def toggle_play(self):
-        if not self.playing and self.t >= self.total:
-            self.t = 0
-        self.playing = not self.playing
-        self.btn_play.label.set_text("Pause" if self.playing else "Play")
-        self.acc = 0.0
-        self.set_t(self.t)
-
-    def _tick(self):
-        if not self.playing:
-            return
-        self.acc += self.speed.val * self.TICK_MS / 1000
-        n = int(self.acc)
-        self.acc -= n
-        if n:
-            self.set_t(self.t + n)
-        if self.t >= self.total:
-            self.playing = False
-            self.btn_play.label.set_text("Play")
-            self.draw()
-
-    def _on_key(self, event):
-        # Don't steal keystrokes while the path box is being typed into
-        if getattr(self.path_box, "capturekeystrokes", False):
-            return
-        if event.key == "right":
-            self.step(1)
-        elif event.key == "left":
-            self.step(-1)
-        elif event.key == " ":
-            self.toggle_play()
-
-    # ---- drawing
-
-    def draw(self):
+    def toggle_play(self) -> None:
         if not self.runs:
             return
-        for artist in self.artists:
-            artist.remove()
-        self.artists.clear()
+        if self.step >= self.total_steps:
+            self.step = 0
+            self.draw()
+        if self.playing:
+            self.stop_animation()
+            return
+        self.playing = True
+        self.step_accumulator = 0.0
+        self.last_frame_time = perf_counter()
+        self.last_status_time = self.last_frame_time
+        self.play_button.configure(text="Pauze")
+        self.schedule_animation()
 
-        shown = self.checks.get_status()
-        rows = []
+    def stop_animation(self) -> None:
+        self.playing = False
+        self.play_button.configure(text="Palaist")
+        if self.after_id is not None:
+            self.root.after_cancel(self.after_id)
+            self.after_id = None
 
-        for i, ((name, evs), color, (dx, dy)) in enumerate(
-                zip(self.runs, COLORS, self.offsets)):
-            on = shown[i]
-            if on:
-                col, a_trail, a_path = color, 0.8, 0.95
-            else:
-                col, a_trail, a_path = GREY, 0.25, 0.3
+    def schedule_animation(self) -> None:
+        if not self.playing:
+            return
+        now = perf_counter()
+        elapsed = now - self.last_frame_time
+        self.last_frame_time = now
+        self.step_accumulator += elapsed * self.speed.get()
+        steps_to_advance = int(self.step_accumulator)
+        if steps_to_advance:
+            self.step_accumulator -= steps_to_advance
+            self.step = min(self.total_steps, self.step + steps_to_advance)
+            self.draw_progress()
+        if now - self.last_status_time >= 0.1 or self.step >= self.total_steps:
+            self.update_status()
+            self.last_status_time = now
+        if self.step >= self.total_steps:
+            self.stop_animation()
+            self.update_status()
+            return
+        self.after_id = self.root.after(5, self.schedule_animation)
 
-            done = evs[:self.t]
-            visits = [e[1] for e in done if e[0] == "visit"]
-            fills = [e[1] for e in done if e[0] == "fill"]
+    def draw(self) -> None:
+        if not self.grid:
+            return
+        canvas = self.canvas
+        canvas.delete("all")
 
-            # Trail between consecutive adjacent cells
-            segs = []
-            for a, b in zip(visits, visits[1:]):
-                if abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1:
-                    segs.append([(a[1] + dx, a[0] + dy), (b[1] + dx, b[0] + dy)])
-            if segs:
-                lc = LineCollection(segs, colors=[col], linewidths=3.5,
-                                    alpha=a_trail, zorder=3, capstyle="round")
-                self.ax.add_collection(lc)
-                self.artists.append(lc)
+        height = len(self.grid)
+        width = len(self.grid[0])
+        cell = min(590 // width, 590 // height)
+        offset_x = (620 - width * cell) // 2
+        offset_y = (620 - height * cell) // 2
 
-            # Dead-end filling markers
-            if fills:
-                sc = self.ax.scatter([c + dx for r, c in fills],
-                                     [r + dy for r, c in fills],
-                                     marker="x", s=18, color=col,
-                                     alpha=a_trail, zorder=4)
-                self.artists.append(sc)
+        for row in range(height):
+            for column in range(width):
+                x1 = offset_x + column * cell
+                y1 = offset_y + row * cell
+                char = self.grid[row][column]
+                fill = WALL if char == "#" else FREE
+                if (row, column) == self.start:
+                    fill = "#16833b"
+                if (row, column) == self.goal:
+                    fill = RED
+                canvas.create_rectangle(
+                    x1,
+                    y1,
+                    x1 + cell,
+                    y1 + cell,
+                    fill=fill,
+                    outline="#0b2815",
+                    width=1,
+                )
 
-            # Final solution as a thicker line once the method has finished
-            result = "running"
-            if self.t >= len(evs):
-                path = evs[-1][1]
-                if path:
-                    xs = [c + dx for r, c in path]
-                    ys = [r + dy for r, c in path]
-                    ln, = self.ax.plot(xs, ys, color=col, lw=6, alpha=a_path,
-                                       solid_capstyle="round",
-                                       solid_joinstyle="round", zorder=5)
-                    self.artists.append(ln)
-                    result = f"path, {len(path) - 1} steps"
-                else:
-                    result = "no path"
-            rows.append(f"{name:<17} {result}")
+        for run in self.runs:
+            run["rendered_count"] = 0
+            run["path_drawn"] = False
+        self.draw_progress()
+        self.update_status()
 
-        state = "playing" if self.playing else "paused"
-        self.status.set_text(
-            f"step {self.t} / {self.total}\n"
-            f"{state}, {int(self.speed.val)} steps/s\n\n" + "\n".join(rows))
-        self.fig.canvas.draw_idle()
+    def draw_progress(self) -> None:
+        canvas = self.canvas
+        if not self.grid:
+            return
+
+        height = len(self.grid)
+        width = len(self.grid[0])
+        cell = min(590 // width, 590 // height)
+        offset_x = (620 - width * cell) // 2
+        offset_y = (620 - height * cell) // 2
+
+        for method_index, run in enumerate(self.runs):
+            name = run["name"]
+            if not self.method_vars[name].get():
+                run["rendered_count"] = min(self.step, len(run["visit_events"]))
+                continue
+
+            color = COLORS[method_index]
+            target_count = min(self.step, len(run["visit_events"]))
+            start_index = run["rendered_count"]
+            for row, column in run["visit_events"][start_index:target_count]:
+                if (row, column) in (self.start, self.goal):
+                    continue
+                x1 = offset_x + column * cell
+                y1 = offset_y + row * cell
+                canvas.create_rectangle(
+                    x1 + 1,
+                    y1 + 1,
+                    x1 + cell - 1,
+                    y1 + cell - 1,
+                    fill=color,
+                    outline="",
+                )
+            run["rendered_count"] = target_count
+
+            path = run["path"]
+            if path and target_count >= len(run["visit_events"]) and not run["path_drawn"]:
+                for (row1, column1), (row2, column2) in zip(path, path[1:]):
+                    canvas.create_line(
+                        offset_x + (column1 + 0.5) * cell,
+                        offset_y + (row1 + 0.5) * cell,
+                        offset_x + (column2 + 0.5) * cell,
+                        offset_y + (row2 + 0.5) * cell,
+                        fill=color,
+                        width=max(2, cell // 5),
+                        capstyle="round",
+                    )
+                run["path_drawn"] = True
+
+    def update_status(self) -> None:
+        lines = [f"SOļI: {self.step}/{self.total_steps}"]
+        if self.current_path:
+            lines.append(f"Karte: {self.current_path.name}")
+        lines.append("")
+        for index, run in enumerate(self.runs):
+            if not self.method_vars[run["name"]].get():
+                continue
+            path = run["path"]
+            step_text = f"{len(path) - 1} soļi" if path else "nav ceļa"
+            lines.append(
+                f"{index + 1}. {run['name']:<17} "
+                f"{step_text:<12} {run['elapsed'] * 1000:.3f} ms "
+                f"| {run['visited']} šūnas"
+            )
+        self.stats.configure(state="normal")
+        self.stats.delete("1.0", "end")
+        self.stats.insert("1.0", "\n".join(lines))
+        self.stats.configure(state="disabled")
+        speed = self.speed.get()
+        self.status_text.set(
+            f"{self.current_path.name if self.current_path else 'labirints'}"
+            f" | solis {self.step}/{self.total_steps}"
+            f" | {speed} soļi/s"
+            f" | {'darbojas' if self.playing else 'pauze'}"
+        )
+
+
+def main() -> None:
+    root = tk.Tk()
+    MazeViewer(root)
+    root.mainloop()
 
 
 if __name__ == "__main__":
-    viewer = MazeViewer(MAZE)  # keep a reference so widgets stay alive
-    if len(sys.argv) > 1:
-        viewer.load_file(sys.argv[1])
-    plt.show()
+    main()

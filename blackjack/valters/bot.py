@@ -9,6 +9,10 @@ import random
 import threading
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import tkinter as tk_types
 
 try:  # The game logic and tests must work without a GUI toolkit.
     import tkinter as tk
@@ -21,8 +25,9 @@ BOT_NAME: str = "Valters"
 
 RANKS = ("2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A")
 SUITS = ("S", "H", "D", "C")
-TRAINING_FILE = Path(__file__).with_name("blackjack_training.json")
-STRATEGY_FILE = Path(__file__).with_name("blackjack_strategy.json")
+DATA_DIR = Path.home() / ".valters_blackjack"
+TRAINING_FILE = DATA_DIR / "blackjack_training.json"
+STRATEGY_FILE = DATA_DIR / "blackjack_strategy.json"
 STARTING_BANKROLL = 1000
 SPEED_DELAYS = (1.0, 0.8125, 0.625, 0.4375, 0.25)
 SIMULATION_BANKROLL = 1_000_000
@@ -119,6 +124,7 @@ class StrategyProfile:
             raise ValueError(f"saved strategy values are invalid: {error}") from error
 
     def save(self, path: Path = STRATEGY_FILE) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
         temporary_path = path.with_suffix(path.suffix + ".tmp")
         with temporary_path.open("w", encoding="utf-8") as file:
             json.dump(
@@ -452,6 +458,7 @@ class TrainingData:
             "count_deviations": self.count_deviations,
             "total_profit": self.total_profit,
         }
+        path.parent.mkdir(parents=True, exist_ok=True)
         temporary_path = path.with_suffix(path.suffix + ".tmp")
         with temporary_path.open("w", encoding="utf-8") as file:
             json.dump(data, file, indent=2)
@@ -702,7 +709,7 @@ class BlackjackGame:
 class BlackjackWindow:
     def __init__(
         self,
-        root: tk.Tk,
+        root: tk_types.Tk,
         training: TrainingData | None = None,
         strategy_profile: StrategyProfile | None = None,
         training_path: Path | None = TRAINING_FILE,
@@ -957,7 +964,7 @@ class BlackjackWindow:
                     f"{marker}Bot hand {index + 1}: {'  '.join(map(str, hand.cards))} "
                     f"(total {total}, bet ${hand.bet})"
                 )
-            player_text = "".join(lines)
+            player_text = "\n".join(lines)
         else:
             player_text = "Bot hand: —"
         self.player_label.configure(text=player_text)
@@ -989,16 +996,20 @@ def _get_profile() -> StrategyProfile:
     if _CACHED_PROFILE is None:
         try:
             _CACHED_PROFILE = StrategyProfile.load()
-        except Exception:
+        except (OSError, ValueError):
             _CACHED_PROFILE = StrategyProfile()
     return _CACHED_PROFILE
 
 
 def _parse_card(card_str: str) -> Card:
+    if not isinstance(card_str, str) or len(card_str) not in (2, 3):
+        raise ValueError(f"Invalid card: {card_str!r}")
     rank = card_str[:-1].upper()
     if rank == "T":
         rank = "10"
     suit = card_str[-1].upper()
+    if rank not in RANKS or suit not in SUITS:
+        raise ValueError(f"Invalid card: {card_str!r}")
     return Card(rank=rank, suit=suit)
 
 
@@ -1008,11 +1019,15 @@ def _true_count_from_history(history: list[str], decks_remaining: float) -> floa
 
 
 def place_bet(bankroll: int, history: list[str], decks_remaining: float) -> int:
+    """Return a count-adjusted wager; the tournament calls this at bankroll >= 10."""
     bankroll = int(bankroll)
     if bankroll < 10:
-        return max(1, bankroll)
-    tc = _true_count_from_history(history, decks_remaining)
-    units = wager_units(tc, risk_level=2, profile=_get_profile())
+        return 10
+    try:
+        tc = _true_count_from_history(history, decks_remaining)
+        units = wager_units(tc, risk_level=2, profile=_get_profile())
+    except (AttributeError, IndexError, TypeError, ValueError):
+        return 10
     bet = 10 * units
     return max(10, min(200, bankroll, bet))
 
@@ -1024,22 +1039,27 @@ def decide_action(
     can_double: bool,
     can_split: bool,
 ) -> str:
-    profile = _get_profile()
-    cards = [_parse_card(c) for c in hand]
-    upcard = _parse_card(dealer_upcard)
-    decks_rem = max((4 * 52 - len(history)) / 52, 0.25)
-    tc = _true_count_from_history(history, decks_rem)
+    try:
+        cards = [_parse_card(card) for card in hand]
+        if not cards:
+            return "STAND"
+        upcard = _parse_card(dealer_upcard)
+        profile = _get_profile()
+        decks_rem = max((4 * 52 - len(history)) / 52, 0.25)
+        tc = _true_count_from_history(history, decks_rem)
 
-    action, _ = choose_action(
-        cards=cards,
-        dealer_upcard=upcard,
-        true_count=tc,
-        risk_level=2,
-        can_double=can_double,
-        can_split=can_split,
-        deviation_threshold=profile.deviation_threshold,
-        split_tens_threshold=profile.split_tens_threshold,
-    )
+        action, _ = choose_action(
+            cards=cards,
+            dealer_upcard=upcard,
+            true_count=tc,
+            risk_level=2,
+            can_double=can_double,
+            can_split=can_split,
+            deviation_threshold=profile.deviation_threshold,
+            split_tens_threshold=profile.split_tens_threshold,
+        )
+    except (AttributeError, IndexError, TypeError, ValueError):
+        return "STAND"
     return action.upper()
 
 
